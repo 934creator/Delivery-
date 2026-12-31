@@ -3,31 +3,54 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Delivery</title>
+<title>دلڤرى DELIVRY</title>
 <style>
-body{font-family:sans-serif;margin:0;background:#f6f6f6;color:#222}
-header{background:#ff6b00;color:#fff;padding:14px;display:flex;justify-content:space-between;align-items:center}
-header b{font-size:20px}
-button{background:#ff6b00;color:#fff;border:0;padding:10px 16px;border-radius:10px;font-size:15px;cursor:pointer}
-button.gray{background:#eee;color:#222}
+*{box-sizing:border-box}
+body{font-family:sans-serif;margin:0;background:#f2f5f4;color:#222;padding-bottom:92px}
+button{background:#ffb800;color:#063f38;border:0;padding:10px 16px;border-radius:12px;font-size:15px;font-weight:bold;cursor:pointer}
+button.gray{background:#eef3f2;color:#063f38}
 button.small{padding:6px 10px;font-size:13px}
 button.del{background:#ffe3e3;color:#c00}
-input,select,textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc;border-radius:10px;box-sizing:border-box;font-size:15px}
-.card{background:#fff;margin:12px;padding:14px;border-radius:14px;box-shadow:0 1px 4px #0002}
-.tabs{display:flex;gap:6px;padding:10px 12px 0}
-.tabs button{flex:1;background:#fff;color:#222}
-.tabs button.on{background:#ff6b00;color:#fff}
+input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d7e2df;border-radius:14px;font-size:15px;background:#fff}
+.card{background:#fff;margin:12px;padding:14px;border-radius:18px;box-shadow:0 2px 8px #063f3814}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.price{color:#ff6b00;font-weight:bold}
+.price{color:#07856f;font-weight:bold}
 .muted{color:#777;font-size:13px}
 .hidden{display:none}
-.badge{background:#fff3e6;color:#ff6b00;padding:3px 9px;border-radius:20px;font-size:12px}
+.badge{background:#e6f5f1;color:#07856f;padding:3px 9px;border-radius:20px;font-size:12px}
+.pimg{width:56px;height:56px;border-radius:12px;object-fit:cover}
+.qty{display:flex;align-items:center;gap:8px}
+.qty button{width:32px;height:32px;padding:0;border-radius:50%}
+.hero{background:linear-gradient(160deg,#0a8a74,#05594c);color:#fff;padding:16px 16px 22px;border-radius:0 0 28px 28px}
+.heroTop{display:flex;justify-content:space-between;align-items:flex-start}
+.loc{font-size:20px;font-weight:bold}
+.hello{margin-top:6px;font-size:15px}
+.iconBtn{background:#ffffff2b;color:#fff;width:46px;height:46px;border-radius:14px;font-size:20px;padding:0}
+.logo{text-align:center;margin:14px 0 4px}
+.logo .ar{font-size:46px;font-weight:900;color:#ffc400;line-height:1}
+.logo .en{letter-spacing:6px;font-weight:bold;font-size:17px}
+.logo .slogan{color:#ffe9a8;font-weight:bold;margin-top:4px}
+.searchBox{background:#fff;border-radius:30px;padding:4px 16px;margin-top:16px}
+.searchBox input{border:0;margin:0;padding:12px 4px;border-radius:30px;outline:none}
+.banner{margin:16px 12px 4px;background:linear-gradient(150deg,#0a8a74,#05594c);color:#fff;border-radius:24px;padding:22px;text-align:center}
+.banner .ar{font-size:42px;font-weight:900;color:#ffc400;line-height:1}
+.banner .en{letter-spacing:6px;font-weight:bold}
+.banner p{color:#ffe9a8;font-weight:bold;font-size:18px;margin:10px 0 0}
+.chips{display:flex;gap:6px;padding:12px 12px 0}
+.chips button{flex:1;background:#fff;color:#063f38;box-shadow:0 1px 4px #0001}
+.bottomNav{position:fixed;bottom:10px;right:10px;left:10px;background:#fff;border-radius:26px;box-shadow:0 4px 18px #0003;display:flex;padding:8px;z-index:10}
+.bottomNav button{flex:1;background:none;color:#444;font-size:13px;padding:8px 2px;border-radius:18px}
+.bottomNav button span{display:block;font-size:22px}
+.bottomNav button.on{background:#07856f;color:#fff}
 </style>
 </head>
 <body>
-<header><b>🛵 Delivery</b><button class="gray small hidden" id="logoutBtn" onclick="logout()">خروج</button></header>
 
-<div id="authBox" class="card">
+<div id="authBox">
+<div class="hero"><div class="logo">
+<div class="ar">دلڤرى 🛵</div><div class="en">DELIVRY</div>
+<div class="slogan">توصيلك علينا!</div></div></div>
+<div class="card">
 <h3>تسجيل الدخول</h3>
 <div id="regFields" class="hidden">
 <input id="name" placeholder="الاسم الكامل">
@@ -38,22 +61,41 @@ input,select,textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc
 <button style="width:100%" id="authBtn" onclick="doAuth()">دخول</button>
 <p class="muted" style="text-align:center"><a href="#" onclick="toggleAuth(event)" id="toggleLink">ما عندك حساب؟ سجل جديد</a></p>
 <p id="authMsg" class="muted"></p>
-</div>
+</div></div>
 
 <div id="appBox" class="hidden">
-<div class="tabs">
-<button id="tabStores" class="on" onclick="showTab('stores')">المتاجر</button>
-<button id="tabRide" onclick="showTab('ride')">مشوار</button>
-<button id="tabMine" onclick="showTab('mine')">طلباتي</button>
-<button id="tabAdmin" class="hidden" onclick="showTab('admin')">الإدارة</button>
+<div class="hero">
+<div class="heroTop">
+<div><div class="loc">📍 أم دوم</div>
+<div class="hello">👋 مرحباً، <span id="helloName"></span></div></div>
+<div style="display:flex;gap:8px">
+<button class="iconBtn" onclick="alert('ما في إشعارات جديدة')">🔔</button>
+<button class="iconBtn" onclick="logout()">⚙️</button>
+</div></div>
+<div class="logo">
+<div class="ar">دلڤرى 🛵</div><div class="en">DELIVRY</div>
+<div class="slogan">توصيلك علينا!</div></div>
+<div class="searchBox"><input id="searchBox" placeholder="🔍 ابحث عن الأطعمة أو المتاجر" oninput="filterStores()"></div>
+</div>
+
+<div class="chips">
+<button onclick="showTab('ride')">🛵 مشوار</button>
+<button onclick="showTab('mine')">🧾 طلباتي</button>
+<button id="tabAdmin" class="hidden" onclick="showTab('admin')">🛠️ الإدارة</button>
 </div>
 
 <div id="pageStores">
+<div class="banner"><div class="ar">دلڤرى 🛵</div>
+<div class="en">DELIVRY</div>
+<p>نوصل لك من أي مكان،<br>توصيلك علينا!</p></div>
 <div id="storesList"></div>
 <div id="productsBox" class="hidden">
 <div class="card"><button class="gray small" onclick="backStores()">← رجوع للمتاجر</button>
 <h3 id="storeTitle"></h3><div id="productsList"></div></div>
-<div class="card"><h3>إتمام الطلب</h3>
+<div class="card"><h3>السلة</h3><div id="cartList"><p class="muted">السلة فاضية</p></div>
+<p class="muted">المنتجات: <span id="subTotal">0</span> جنيه<br>
+التوصيل: <span id="feeShow">0</span> جنيه</p>
+<h3>إتمام الطلب</h3>
 <input id="address" placeholder="عنوان التوصيل بالتفصيل">
 <textarea id="orderNote" placeholder="ملاحظات (اختياري)"></textarea>
 <div class="row"><b>المجموع: <span id="cartTotal">0</span> جنيه</b>
@@ -79,7 +121,11 @@ input,select,textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc
 <div id="pageAdmin" class="hidden">
 <div class="card"><h3>إضافة متجر</h3>
 <input id="newStoreName" placeholder="اسم المتجر">
-<input id="newStoreCat" placeholder="النوع (مطعم، بقالة...)">
+<select id="newStoreCat">
+<option value="مطعم">مطعم</option>
+<option value="صيدلية">صيدلية</option>
+<option value="تسوق">تسوق / بقالة</option>
+</select>
 <input id="newStorePhone" placeholder="تلفون المتجر">
 <input id="newStoreFee" placeholder="رسوم التوصيل" type="number">
 <button onclick="addStore()">أضف المتجر</button></div>
@@ -87,12 +133,21 @@ input,select,textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc
 <select id="prodStore"></select>
 <input id="newProdName" placeholder="اسم المنتج">
 <input id="newProdPrice" placeholder="السعر" type="number">
+<input id="newProdImg" placeholder="رابط صورة المنتج (اختياري)">
 <button onclick="addProduct()">أضف المنتج</button>
 <p id="adminMsg" class="muted"></p></div>
 <h3 style="margin:14px 12px 0">المتاجر الحالية</h3><div id="adminStores"></div>
 <h3 style="margin:14px 12px 0">المنتجات الحالية</h3><div id="adminProducts"></div>
 <h3 style="margin:14px 12px 0">كل الطلبات</h3><div id="allOrders"></div>
 <h3 style="margin:14px 12px 0">كل المشاوير</h3><div id="allRides"></div>
+</div>
+
+<div class="bottomNav">
+<button class="on" onclick="goCat('',this)"><span>🏠</span>الرئيسية</button>
+<button onclick="goCat('مطعم',this)"><span>🍔</span>مطاعم</button>
+<button onclick="goCat('صيدلية',this)"><span>💊</span>صيدليات</button>
+<button onclick="goCat('تسوق',this)"><span>🛒</span>تسوق</button>
+<button onclick="goSearch(this)"><span>🔍</span>بحث</button>
 </div>
 </div>
 
@@ -109,7 +164,7 @@ messagingSenderId:"1093470102863",
 appId:"1:1093470102863:web:405e509216bd9c2296513a"
 });
 const auth=firebase.auth(),db=firebase.firestore();
-let me=null,myData=null,isReg=false,curStore=null,cart={};
+let me=null,myData=null,isReg=false,curStore=null,cart={},curCat="";
 const $=id=>document.getElementById(id);
 const statusAr={new:"جديد",accepted:"اتقبل",delivering:"في الطريق",done:"اكتمل",cancelled:"اتلغى"};
 function toggleAuth(e){e.preventDefault();isReg=!isReg;
@@ -130,59 +185,97 @@ await auth.signInWithEmailAndPassword($("email").value.trim(),$("pass").value);
 }
 }catch(err){$("authMsg").textContent="حصلت مشكلة: "+err.message;}
 }
-function logout(){auth.signOut();}
+function logout(){if(confirm("تسجل خروج؟"))auth.signOut();}
 auth.onAuthStateChanged(async u=>{
 me=u;
 $("authBox").classList.toggle("hidden",!!u);
 $("appBox").classList.toggle("hidden",!u);
-$("logoutBtn").classList.toggle("hidden",!u);
 if(!u)return;
 const doc=await db.collection("users").doc(u.uid).get();
 myData=doc.exists?doc.data():{name:"",phone:"",role:"customer"};
+$("helloName").textContent=myData.name||"";
 if(myData.role==="admin"){$("tabAdmin").classList.remove("hidden");loadAdmin();}
 loadStores();loadMine();
 });
 function showTab(t){
 ["stores","ride","mine","admin"].forEach(x=>{
-$("page"+x[0].toUpperCase()+x.slice(1)).classList.toggle("hidden",x!==t);
-$("tab"+x[0].toUpperCase()+x.slice(1)).classList.toggle("on",x===t);});
+$("page"+x[0].toUpperCase()+x.slice(1)).classList.toggle("hidden",x!==t);});
+window.scrollTo(0,0);
+}
+function goCat(cat,el){
+curCat=cat;showTab("stores");backStores();
+document.querySelectorAll(".bottomNav button").forEach(b=>b.classList.remove("on"));
+el.classList.add("on");filterStores();
+}
+function goSearch(el){
+goCat("",el);$("searchBox").focus();
 }
 function loadStores(){
 db.collection("stores").onSnapshot(s=>{
 let html="",opts="";
 s.forEach(d=>{const st=d.data();
-html+=`<div class="card" onclick="openStore('${d.id}','${st.name}',${st.deliveryFee||0})">
+html+=`<div class="card storeCard" data-name="${st.name} ${st.category||""}" data-cat="${st.category||""}" onclick="openStore('${d.id}','${st.name}',${st.deliveryFee||0})">
 <div class="row"><b>${st.name}</b><span class="badge">${st.category||""}</span></div>
 <p class="muted">رسوم التوصيل: ${st.deliveryFee||0} جنيه</p></div>`;
 opts+=`<option value="${d.id}">${st.name}</option>`;});
 $("storesList").innerHTML=html||'<div class="card">لسه ما في متاجر، الإدارة حتضيفها قريباً</div>';
 $("prodStore").innerHTML=opts;
+filterStores();
 });
+}
+function filterStores(){
+const q=$("searchBox").value.trim();
+document.querySelectorAll(".storeCard").forEach(c=>{
+const okQ=c.dataset.name.includes(q);
+const okC=!curCat||c.dataset.cat.includes(curCat);
+c.style.display=(okQ&&okC)?"":"none";});
 }
 function openStore(id,name,fee){
 curStore={id,name,fee};cart={};updateCart();
 $("storesList").classList.add("hidden");
+document.querySelector(".banner").classList.add("hidden");
 $("productsBox").classList.remove("hidden");
 $("storeTitle").textContent=name;
 db.collection("products").where("storeId","==",id).onSnapshot(s=>{
 let html="";
 s.forEach(d=>{const p=d.data();
 html+=`<div class="row" style="padding:8px 0;border-bottom:1px solid #eee">
-<div><b>${p.name}</b><br><span class="price">${p.price} جنيه</span></div>
+<div class="row">${p.img?`<img class="pimg" src="${p.img}">`:""}
+<div><b>${p.name}</b><br><span class="price">${p.price} جنيه</span></div></div>
 <button class="small" onclick="addCart('${d.id}','${p.name}',${p.price})">أضف +</button></div>`;});
 $("productsList").innerHTML=html||'<p class="muted">المتجر ده لسه ما عندو منتجات</p>';
 });
 }
-function backStores(){$("productsBox").classList.add("hidden");$("storesList").classList.remove("hidden");}
+function backStores(){$("productsBox").classList.add("hidden");
+$("storesList").classList.remove("hidden");
+document.querySelector(".banner").classList.remove("hidden");}
 function addCart(id,name,price){
 if(!cart[id])cart[id]={name,price,qty:0};
 cart[id].qty++;updateCart();
 }
+function changeQty(id,d){
+cart[id].qty+=d;
+if(cart[id].qty<=0)delete cart[id];
+updateCart();
+}
+function subSum(){let t=0;
+Object.values(cart).forEach(i=>t+=i.price*i.qty);return t;}
 function cartSum(){
 if(!Object.keys(cart).length)return 0;
-let t=curStore?curStore.fee:0;
-Object.values(cart).forEach(i=>t+=i.price*i.qty);return t;}
-function updateCart(){$("cartTotal").textContent=cartSum();}
+return subSum()+(curStore?curStore.fee:0);}
+function updateCart(){
+$("cartTotal").textContent=cartSum();
+$("subTotal").textContent=subSum();
+$("feeShow").textContent=Object.keys(cart).length?(curStore?curStore.fee:0):0;
+let h="";
+for(const id in cart){const i=cart[id];
+h+=`<div class="row" style="padding:6px 0">
+<div><b>${i.name}</b><br><span class="muted">${i.price*i.qty} جنيه</span></div>
+<div class="qty"><button class="gray" onclick="changeQty('${id}',-1)">-</button>
+<b>${i.qty}</b>
+<button onclick="changeQty('${id}',1)">+</button></div></div>`;}
+$("cartList").innerHTML=h||'<p class="muted">السلة فاضية</p>';
+}
 async function placeOrder(){
 if(!Object.keys(cart).length){$("orderMsg").textContent="السلة فاضية، أضف منتج أول";return;}
 if(!$("address").value.trim()){$("orderMsg").textContent="اكتب عنوان التوصيل";return;}
@@ -230,11 +323,10 @@ async function addStore(){
 const name=$("newStoreName").value.trim();
 if(!name){$("adminMsg").textContent="اكتب اسم المتجر أول";return;}
 await db.collection("stores").add({
-name:name,category:$("newStoreCat").value.trim(),
+name:name,category:$("newStoreCat").value,
 phone:$("newStorePhone").value.trim(),
 deliveryFee:Number($("newStoreFee").value)||0});
-$("newStoreName").value="";$("newStoreCat").value="";
-$("newStorePhone").value="";$("newStoreFee").value="";
+$("newStoreName").value="";$("newStorePhone").value="";$("newStoreFee").value="";
 $("adminMsg").textContent="المتجر اتضاف ✓";
 }
 async function addProduct(){
@@ -244,14 +336,23 @@ if(!$("prodStore").value){$("adminMsg").textContent="أضف متجر أول";ret
 if(!name){$("adminMsg").textContent="اكتب اسم المنتج أول";return;}
 if(!price||price<=0){$("adminMsg").textContent="اكتب سعر صاح أكبر من صفر";return;}
 await db.collection("products").add({
-storeId:$("prodStore").value,name:name,price:price});
-$("newProdName").value="";$("newProdPrice").value="";
+storeId:$("prodStore").value,name:name,price:price,
+img:$("newProdImg").value.trim()});
+$("newProdName").value="";$("newProdPrice").value="";$("newProdImg").value="";
 $("adminMsg").textContent="المنتج اتضاف ✓";
 }
 async function deleteDoc(col,id){
 if(!confirm("متأكد داير تحذف؟"))return;
 await db.collection(col).doc(id).delete();
 $("adminMsg").textContent="اتحذف ✓";
+}
+async function editPrice(id,oldPrice){
+const v=prompt("السعر الجديد؟",oldPrice);
+if(v===null)return;
+const price=Number(v);
+if(!price||price<=0){alert("اكتب سعر صاح أكبر من صفر");return;}
+await db.collection("products").doc(id).update({price:price});
+$("adminMsg").textContent="السعر اتعدل ✓";
 }
 function statusSelect(col,id,cur){
 let o="";for(const k in statusAr)
@@ -269,7 +370,8 @@ $("adminStores").innerHTML=h||'<div class="card muted">ما في متاجر</div
 db.collection("products").onSnapshot(s=>{
 let h="";s.forEach(d=>{const p=d.data();
 h+=`<div class="card"><div class="row"><b>${p.name}</b>
-<button class="small del" onclick="deleteDoc('products','${d.id}')">حذف</button></div>
+<div><button class="small gray" onclick="editPrice('${d.id}',${p.price})">تعديل السعر</button>
+<button class="small del" onclick="deleteDoc('products','${d.id}')">حذف</button></div></div>
 <p class="muted">${p.price} جنيه</p></div>`;});
 $("adminProducts").innerHTML=h||'<div class="card muted">ما في منتجات</div>';});
 db.collection("orders").onSnapshot(s=>{
