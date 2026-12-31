@@ -4,9 +4,252 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Delivery</title>
+<style>
+body{font-family:sans-serif;margin:0;background:#f6f6f6;color:#222}
+header{background:#ff6b00;color:#fff;padding:14px;display:flex;justify-content:space-between;align-items:center}
+header b{font-size:20px}
+button{background:#ff6b00;color:#fff;border:0;padding:10px 16px;border-radius:10px;font-size:15px;cursor:pointer}
+button.gray{background:#eee;color:#222}
+button.small{padding:6px 10px;font-size:13px}
+input,select,textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc;border-radius:10px;box-sizing:border-box;font-size:15px}
+.card{background:#fff;margin:12px;padding:14px;border-radius:14px;box-shadow:0 1px 4px #0002}
+.tabs{display:flex;gap:6px;padding:10px 12px 0}
+.tabs button{flex:1;background:#fff;color:#222}
+.tabs button.on{background:#ff6b00;color:#fff}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.price{color:#ff6b00;font-weight:bold}
+.muted{color:#777;font-size:13px}
+.hidden{display:none}
+#cartBar{position:fixed;bottom:0;right:0;left:0;background:#222;color:#fff;padding:12px}
+.badge{background:#fff3e6;color:#ff6b00;padding:3px 9px;border-radius:20px;font-size:12px}
+</style>
 </head>
-<body style="font-family:sans-serif;text-align:center;padding-top:80px">
-<h1>🛵 Delivery</h1>
-<p>التطبيق جاي قريباً</p>
+<body>
+<header><b>🛵 Delivery</b><button class="gray small hidden" id="logoutBtn" onclick="logout()">خروج</button></header>
+
+<div id="authBox" class="card">
+<h3>تسجيل الدخول</h3>
+<div id="regFields" class="hidden">
+<input id="name" placeholder="الاسم الكامل">
+<input id="phone" placeholder="رقم التلفون" inputmode="tel">
+</div>
+<input id="email" placeholder="الإيميل" type="email">
+<input id="pass" placeholder="كلمة السر" type="password">
+<button style="width:100%" id="authBtn" onclick="doAuth()">دخول</button>
+<p class="muted" style="text-align:center"><a href="#" onclick="toggleAuth(event)" id="toggleLink">ما عندك حساب؟ سجل جديد</a></p>
+<p id="authMsg" class="muted"></p>
+</div>
+
+<div id="appBox" class="hidden">
+<div class="tabs">
+<button id="tabStores" class="on" onclick="showTab('stores')">المتاجر</button>
+<button id="tabRide" onclick="showTab('ride')">مشوار</button>
+<button id="tabMine" onclick="showTab('mine')">طلباتي</button>
+<button id="tabAdmin" class="hidden" onclick="showTab('admin')">الإدارة</button>
+</div>
+
+<div id="pageStores">
+<div id="storesList"></div>
+<div id="productsBox" class="hidden">
+<div class="card"><button class="gray small" onclick="backStores()">← رجوع للمتاجر</button>
+<h3 id="storeTitle"></h3><div id="productsList"></div></div>
+<div class="card"><h3>إتمام الطلب</h3>
+<input id="address" placeholder="عنوان التوصيل بالتفصيل">
+<textarea id="orderNote" placeholder="ملاحظات (اختياري)"></textarea>
+<div class="row"><b>المجموع: <span id="cartTotal">0</span> جنيه</b>
+<button onclick="placeOrder()">اطلب الآن</button></div>
+<p id="orderMsg" class="muted"></p></div>
+</div>
+</div>
+
+<div id="pageRide" class="hidden"><div class="card">
+<h3>طلب مشوار</h3>
+<input id="rideFrom" placeholder="من وين؟">
+<input id="rideTo" placeholder="لحدي وين؟">
+<textarea id="rideNote" placeholder="ملاحظات (اختياري)"></textarea>
+<button style="width:100%" onclick="placeRide()">اطلب المشوار</button>
+<p id="rideMsg" class="muted"></p>
+</div></div>
+
+<div id="pageMine" class="hidden">
+<h3 style="margin:14px 12px 0">طلبات التوصيل</h3><div id="myOrders"></div>
+<h3 style="margin:14px 12px 0">المشاوير</h3><div id="myRides"></div>
+</div>
+
+<div id="pageAdmin" class="hidden">
+<div class="card"><h3>إضافة متجر</h3>
+<input id="newStoreName" placeholder="اسم المتجر">
+<input id="newStoreCat" placeholder="النوع (مطعم، بقالة...)">
+<input id="newStorePhone" placeholder="تلفون المتجر">
+<input id="newStoreFee" placeholder="رسوم التوصيل" type="number">
+<button onclick="addStore()">أضف المتجر</button></div>
+<div class="card"><h3>إضافة منتج</h3>
+<select id="prodStore"></select>
+<input id="newProdName" placeholder="اسم المنتج">
+<input id="newProdPrice" placeholder="السعر" type="number">
+<button onclick="addProduct()">أضف المنتج</button>
+<p id="adminMsg" class="muted"></p></div>
+<h3 style="margin:14px 12px 0">كل الطلبات</h3><div id="allOrders"></div>
+<h3 style="margin:14px 12px 0">كل المشاوير</h3><div id="allRides"></div>
+</div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+firebase.initializeApp({
+apiKey:"AIzaSyAWtmcGHa7zj8B0AOCIl993sXShzbqdVjc",
+authDomain:"delivry-71998.firebaseapp.com",
+projectId:"delivry-71998",
+storageBucket:"delivry-71998.firebasestorage.app",
+messagingSenderId:"1093470102863",
+appId:"1:1093470102863:web:405e509216bd9c2296513a"
+});
+const auth=firebase.auth(),db=firebase.firestore();
+let me=null,myData=null,isReg=false,curStore=null,cart={};
+const $=id=>document.getElementById(id);
+const statusAr={new:"جديد",accepted:"اتقبل",delivering:"في الطريق",done:"اكتمل",cancelled:"اتلغى"};
+function toggleAuth(e){e.preventDefault();isReg=!isReg;
+$("regFields").classList.toggle("hidden",!isReg);
+$("authBtn").textContent=isReg?"إنشاء حساب":"دخول";
+$("toggleLink").textContent=isReg?"عندك حساب؟ سجل دخول":"ما عندك حساب؟ سجل جديد";}
+async function doAuth(){
+try{
+if(isReg){
+const r=await auth.createUserWithEmailAndPassword($("email").value.trim(),$("pass").value);
+await db.collection("users").doc(r.user.uid).set({
+name:$("name").value.trim(),phone:$("phone").value.trim(),
+email:$("email").value.trim(),role:"customer",
+createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+}else{
+await auth.signInWithEmailAndPassword($("email").value.trim(),$("pass").value);
+}
+}catch(err){$("authMsg").textContent="حصلت مشكلة: "+err.message;}
+}
+function logout(){auth.signOut();}
+auth.onAuthStateChanged(async u=>{
+me=u;
+$("authBox").classList.toggle("hidden",!!u);
+$("appBox").classList.toggle("hidden",!u);
+$("logoutBtn").classList.toggle("hidden",!u);
+if(!u)return;
+const doc=await db.collection("users").doc(u.uid).get();
+myData=doc.exists?doc.data():{name:"",phone:"",role:"customer"};
+if(myData.role==="admin"){$("tabAdmin").classList.remove("hidden");loadAdmin();}
+loadStores();loadMine();
+});
+function showTab(t){
+["stores","ride","mine","admin"].forEach(x=>{
+$("page"+x[0].toUpperCase()+x.slice(1)).classList.toggle("hidden",x!==t);
+$("tab"+x[0].toUpperCase()+x.slice(1)).classList.toggle("on",x===t);});
+}
+function loadStores(){
+db.collection("stores").onSnapshot(s=>{
+let html="",opts="";
+s.forEach(d=>{const st=d.data();
+html+=`<div class="card" onclick="openStore('${d.id}','${st.name}',${st.deliveryFee||0})">
+<div class="row"><b>${st.name}</b><span class="badge">${st.category||""}</span></div>
+<p class="muted">رسوم التوصيل: ${st.deliveryFee||0} جنيه</p></div>`;
+opts+=`<option value="${d.id}">${st.name}</option>`;});
+$("storesList").innerHTML=html||'<div class="card">لسه ما في متاجر، الإدارة حتضيفها قريباً</div>';
+$("prodStore").innerHTML=opts;
+});
+}
+function openStore(id,name,fee){
+curStore={id,name,fee};cart={};updateCart();
+$("storesList").classList.add("hidden");
+$("productsBox").classList.remove("hidden");
+$("storeTitle").textContent=name;
+db.collection("products").where("storeId","==",id).onSnapshot(s=>{
+let html="";
+s.forEach(d=>{const p=d.data();
+html+=`<div class="row" style="padding:8px 0;border-bottom:1px solid #eee">
+<div><b>${p.name}</b><br><span class="price">${p.price} جنيه</span></div>
+<button class="small" onclick="addCart('${d.id}','${p.name}',${p.price})">أضف +</button></div>`;});
+$("productsList").innerHTML=html||'<p class="muted">المتجر ده لسه ما عندو منتجات</p>';
+});
+}
+function backStores(){$("productsBox").classList.add("hidden");$("storesList").classList.remove("hidden");}
+function addCart(id,name,price){
+if(!cart[id])cart[id]={name,price,qty:0};
+cart[id].qty++;updateCart();
+}
+function cartSum(){let t=curStore?curStore.fee:0;
+Object.values(cart).forEach(i=>t+=i.price*i.qty);return t;}
+function updateCart(){$("cartTotal").textContent=cartSum();}
+async function placeOrder(){
+if(!Object.keys(cart).length){$("orderMsg").textContent="السلة فاضية، أضف منتج أول";return;}
+if(!$("address").value.trim()){$("orderMsg").textContent="اكتب عنوان التوصيل";return;}
+await db.collection("orders").add({
+customerId:me.uid,customerName:myData.name,phone:myData.phone,
+storeId:curStore.id,storeName:curStore.name,
+items:Object.values(cart),total:cartSum(),
+address:$("address").value.trim(),note:$("orderNote").value.trim(),
+status:"new",createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+cart={};updateCart();
+$("orderMsg").textContent="طلبك وصل ✓ تابع حالتو من طلباتي";
+}
+async function placeRide(){
+if(!$("rideFrom").value.trim()||!$("rideTo").value.trim()){
+$("rideMsg").textContent="اكتب من وين ولحدي وين";return;}
+await db.collection("rides").add({
+customerId:me.uid,customerName:myData.name,phone:myData.phone,
+from:$("rideFrom").value.trim(),to:$("rideTo").value.trim(),
+note:$("rideNote").value.trim(),status:"new",
+createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+$("rideMsg").textContent="طلب المشوار وصل ✓ تابعو من طلباتي";
+}
+function orderCard(o){
+const items=(o.items||[]).map(i=>i.name+" ×"+i.qty).join("، ");
+return `<div class="card"><div class="row"><b>${o.storeName||""}</b>
+<span class="badge">${statusAr[o.status]||o.status}</span></div>
+<p class="muted">${items}</p>
+<p>المجموع: <span class="price">${o.total} جنيه</span></p>
+<p class="muted">${o.address||""}</p></div>`;
+}
+function rideCard(r){
+return `<div class="card"><div class="row"><b>مشوار</b>
+<span class="badge">${statusAr[r.status]||r.status}</span></div>
+<p>من: ${r.from}<br>إلى: ${r.to}</p></div>`;
+}
+function loadMine(){
+db.collection("orders").where("customerId","==",me.uid).onSnapshot(s=>{
+let h="";s.forEach(d=>h+=orderCard(d.data()));
+$("myOrders").innerHTML=h||'<div class="card muted">ما عندك طلبات لسه</div>';});
+db.collection("rides").where("customerId","==",me.uid).onSnapshot(s=>{
+let h="";s.forEach(d=>h+=rideCard(d.data()));
+$("myRides").innerHTML=h||'<div class="card muted">ما عندك مشاوير لسه</div>';});
+}
+async function addStore(){
+await db.collection("stores").add({
+name:$("newStoreName").value.trim(),category:$("newStoreCat").value.trim(),
+phone:$("newStorePhone").value.trim(),
+deliveryFee:Number($("newStoreFee").value)||0});
+$("adminMsg").textContent="المتجر اتضاف ✓";
+}
+async function addProduct(){
+await db.collection("products").add({
+storeId:$("prodStore").value,name:$("newProdName").value.trim(),
+price:Number($("newProdPrice").value)||0});
+$("adminMsg").textContent="المنتج اتضاف ✓";
+}
+function statusSelect(col,id,cur){
+let o="";for(const k in statusAr)
+o+=`<option value="${k}" ${k===cur?"selected":""}>${statusAr[k]}</option>`;
+return `<select onchange="setStatus('${col}','${id}',this.value)">${o}</select>`;
+}
+function setStatus(col,id,v){db.collection(col).doc(id).update({status:v});}
+function loadAdmin(){
+db.collection("orders").onSnapshot(s=>{
+let h="";s.forEach(d=>{const o=d.data();
+h+=orderCard(o).replace("</div>",`<p class="muted">${o.customerName} - ${o.phone}</p>${statusSelect("orders",d.id,o.status)}</div>`);});
+$("allOrders").innerHTML=h||'<div class="card muted">ما في طلبات</div>';});
+db.collection("rides").onSnapshot(s=>{
+let h="";s.forEach(d=>{const r=d.data();
+h+=rideCard(r).replace("</div>",`<p class="muted">${r.customerName} - ${r.phone}</p>${statusSelect("rides",d.id,r.status)}</div>`);});
+$("allRides").innerHTML=h||'<div class="card muted">ما في مشاوير</div>';});
+}
+</script>
 </body>
 </html>
