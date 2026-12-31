@@ -11,6 +11,7 @@ header b{font-size:20px}
 button{background:#ff6b00;color:#fff;border:0;padding:10px 16px;border-radius:10px;font-size:15px;cursor:pointer}
 button.gray{background:#eee;color:#222}
 button.small{padding:6px 10px;font-size:13px}
+button.del{background:#ffe3e3;color:#c00}
 input,select,textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc;border-radius:10px;box-sizing:border-box;font-size:15px}
 .card{background:#fff;margin:12px;padding:14px;border-radius:14px;box-shadow:0 1px 4px #0002}
 .tabs{display:flex;gap:6px;padding:10px 12px 0}
@@ -20,7 +21,6 @@ input,select,textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc
 .price{color:#ff6b00;font-weight:bold}
 .muted{color:#777;font-size:13px}
 .hidden{display:none}
-#cartBar{position:fixed;bottom:0;right:0;left:0;background:#222;color:#fff;padding:12px}
 .badge{background:#fff3e6;color:#ff6b00;padding:3px 9px;border-radius:20px;font-size:12px}
 </style>
 </head>
@@ -89,6 +89,8 @@ input,select,textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc
 <input id="newProdPrice" placeholder="السعر" type="number">
 <button onclick="addProduct()">أضف المنتج</button>
 <p id="adminMsg" class="muted"></p></div>
+<h3 style="margin:14px 12px 0">المتاجر الحالية</h3><div id="adminStores"></div>
+<h3 style="margin:14px 12px 0">المنتجات الحالية</h3><div id="adminProducts"></div>
 <h3 style="margin:14px 12px 0">كل الطلبات</h3><div id="allOrders"></div>
 <h3 style="margin:14px 12px 0">كل المشاوير</h3><div id="allRides"></div>
 </div>
@@ -117,6 +119,7 @@ $("toggleLink").textContent=isReg?"عندك حساب؟ سجل دخول":"ما ع
 async function doAuth(){
 try{
 if(isReg){
+if(!$("name").value.trim()||!$("phone").value.trim()){$("authMsg").textContent="اكتب الاسم ورقم التلفون";return;}
 const r=await auth.createUserWithEmailAndPassword($("email").value.trim(),$("pass").value);
 await db.collection("users").doc(r.user.uid).set({
 name:$("name").value.trim(),phone:$("phone").value.trim(),
@@ -175,7 +178,9 @@ function addCart(id,name,price){
 if(!cart[id])cart[id]={name,price,qty:0};
 cart[id].qty++;updateCart();
 }
-function cartSum(){let t=curStore?curStore.fee:0;
+function cartSum(){
+if(!Object.keys(cart).length)return 0;
+let t=curStore?curStore.fee:0;
 Object.values(cart).forEach(i=>t+=i.price*i.qty);return t;}
 function updateCart(){$("cartTotal").textContent=cartSum();}
 async function placeOrder(){
@@ -222,17 +227,31 @@ let h="";s.forEach(d=>h+=rideCard(d.data()));
 $("myRides").innerHTML=h||'<div class="card muted">ما عندك مشاوير لسه</div>';});
 }
 async function addStore(){
+const name=$("newStoreName").value.trim();
+if(!name){$("adminMsg").textContent="اكتب اسم المتجر أول";return;}
 await db.collection("stores").add({
-name:$("newStoreName").value.trim(),category:$("newStoreCat").value.trim(),
+name:name,category:$("newStoreCat").value.trim(),
 phone:$("newStorePhone").value.trim(),
 deliveryFee:Number($("newStoreFee").value)||0});
+$("newStoreName").value="";$("newStoreCat").value="";
+$("newStorePhone").value="";$("newStoreFee").value="";
 $("adminMsg").textContent="المتجر اتضاف ✓";
 }
 async function addProduct(){
+const name=$("newProdName").value.trim();
+const price=Number($("newProdPrice").value);
+if(!$("prodStore").value){$("adminMsg").textContent="أضف متجر أول";return;}
+if(!name){$("adminMsg").textContent="اكتب اسم المنتج أول";return;}
+if(!price||price<=0){$("adminMsg").textContent="اكتب سعر صاح أكبر من صفر";return;}
 await db.collection("products").add({
-storeId:$("prodStore").value,name:$("newProdName").value.trim(),
-price:Number($("newProdPrice").value)||0});
+storeId:$("prodStore").value,name:name,price:price});
+$("newProdName").value="";$("newProdPrice").value="";
 $("adminMsg").textContent="المنتج اتضاف ✓";
+}
+async function deleteDoc(col,id){
+if(!confirm("متأكد داير تحذف؟"))return;
+await db.collection(col).doc(id).delete();
+$("adminMsg").textContent="اتحذف ✓";
 }
 function statusSelect(col,id,cur){
 let o="";for(const k in statusAr)
@@ -241,6 +260,18 @@ return `<select onchange="setStatus('${col}','${id}',this.value)">${o}</select>`
 }
 function setStatus(col,id,v){db.collection(col).doc(id).update({status:v});}
 function loadAdmin(){
+db.collection("stores").onSnapshot(s=>{
+let h="";s.forEach(d=>{const st=d.data();
+h+=`<div class="card"><div class="row"><b>${st.name}</b>
+<button class="small del" onclick="deleteDoc('stores','${d.id}')">حذف</button></div>
+<p class="muted">${st.category||""} - توصيل ${st.deliveryFee||0} جنيه</p></div>`;});
+$("adminStores").innerHTML=h||'<div class="card muted">ما في متاجر</div>';});
+db.collection("products").onSnapshot(s=>{
+let h="";s.forEach(d=>{const p=d.data();
+h+=`<div class="card"><div class="row"><b>${p.name}</b>
+<button class="small del" onclick="deleteDoc('products','${d.id}')">حذف</button></div>
+<p class="muted">${p.price} جنيه</p></div>`;});
+$("adminProducts").innerHTML=h||'<div class="card muted">ما في منتجات</div>';});
 db.collection("orders").onSnapshot(s=>{
 let h="";s.forEach(d=>{const o=d.data();
 h+=orderCard(o).replace("</div>",`<p class="muted">${o.customerName} - ${o.phone}</p>${statusSelect("orders",d.id,o.status)}</div>`);});
