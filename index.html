@@ -1328,5 +1328,90 @@ msg(st=="معتمد"?"تم الاعتماد":"تم الرفض","تم تحديث 
 }
 pickRole("عميل");
 </script>
+<script>
+// ===== لوحة الإدارة الكاملة =====
+const oldAdminView=adminView;
+adminView=function(){
+oldAdminView();
+let box=document.getElementById("adminExtra");
+if(!box){
+box=document.createElement("div");
+box.id="adminExtra";
+document.querySelector("#admin .scroll").appendChild(box);
+}
+const done=orders.filter(o=>o.status=="تم التوصيل");
+const sales=done.reduce((s,o)=>s+availableTotal(o),0);
+const fees=orders.filter(o=>!["بانتظار تأكيد المتجر","بانتظار الدفع","ملغي"].includes(o.status)).length*300
++rides.filter(r=>r.status!="بانتظار سائق").length*300;
+box.innerHTML=`
+<div class="lbl">📊 التقارير</div>
+<div class="inv" style="margin-top:0">
+<div><span>كل الطلبات</span><span>${orders.length}</span></div>
+<div><span>طلبات اتوصلت</span><span>${done.length}</span></div>
+<div><span>مبيعات المتاجر</span><span>${sales.toLocaleString("en")} جنيه</span></div>
+<div><span>مشاوير الركشة</span><span>${rides.length}</span></div>
+<div class="total"><span>أرباح رسوم الخدمة</span><span>${fees.toLocaleString("en")} نقطة</span></div>
+</div>
+<div class="lbl">👥 كل المستخدمين (${accounts.length})</div>
+${accounts.map(a=>`
+<div class="req">
+<b>${a.role}: ${a.name}</b> <span class="badge">${a.status}</span>
+<p class="sub" style="margin:8px 0">📱 ${a.phone}<br>${a.extra||""}<br>⭐ نقاطو: ${(wallet[a.phone]||0).toLocaleString("en")}</p>
+<div class="row">
+<button class="ok" onclick="adminPoints('${a.phone}')">⭐ نقاط + / -</button>
+<button class="no" onclick="adminToggleUser('${a.phone}','${a.role}')">${a.status=="موقوف"?"✅ فك الإيقاف":"⛔ إيقاف"}</button>
+</div>
+<button class="cancelBtn" onclick="adminDeleteUser('${a.phone}','${a.role}')">🗑️ حذف الحساب نهائياً</button>
+</div>`).join("")||'<p class="sub">لا يوجد مستخدمون</p>'}
+<div class="lbl">🧾 كل الطلبات (${orders.length})</div>
+${[...orders].reverse().map(o=>`
+<div class="req">
+<b>طلب ${o.id}: ${o.customerName}</b> <span class="badge">${o.status}</span>
+<p class="sub" style="margin:8px 0">${orderLines(o)}<br>🏪 ${o.storeName||""} ${o.driverName?"• 🛵 "+o.driverName:""}<br>الإجمالي: ${(availableTotal(o)+500).toLocaleString("en")} جنيه</p>
+${isDone(o)?"":`<button class="cancelBtn" onclick="adminCancelOrder(${o.id})">❌ إلغاء الطلب</button>`}
+</div>`).join("")||'<p class="sub">لا توجد طلبات</p>'}
+<div class="lbl">🛺 كل المشاوير (${rides.length})</div>
+${[...rides].reverse().map(r=>`
+<div class="req">
+<b>مشوار ${r.id}: ${r.customerName}</b> <span class="badge">${r.status}</span>
+<p class="sub" style="margin:8px 0">🏁 ${r.to}<br>💰 ${r.fare.toLocaleString("en")} جنيه ${r.driverName?"• 🛺 "+r.driverName:""}</p>
+${r.status=="تم المشوار"||r.status=="ملغي"?"":`<button class="cancelBtn" onclick="adminCancelRide(${r.id})">❌ إلغاء المشوار</button>`}
+</div>`).join("")||'<p class="sub">لا توجد مشاوير</p>'}`;
+};
+function adminToggleUser(phone,role){
+const a=accounts.find(x=>x.phone==phone&&x.role==role);
+a.status=a.status=="موقوف"?"معتمد":"موقوف";
+save();adminView();
+msg("تم","حالة "+a.name+" بقت: "+a.status,"✅");
+}
+function adminDeleteUser(phone,role){
+const a=accounts.find(x=>x.phone==phone&&x.role==role);
+ask("حذف حساب","تحذف حساب "+a.name+" نهائياً؟","🗑️",()=>{
+accounts=accounts.filter(x=>!(x.phone==phone&&x.role==role));
+save();adminView();
+});
+}
+function adminPoints(phone){
+askInput("النقاط ⭐","اكتب الرقم للإضافة، أو بالسالب للخصم\nمثال: 1000 أو -300","⭐","الرقم",v=>{
+const n=parseInt(v);
+if(!n)return;
+wallet[phone]=Math.max(0,(wallet[phone]||0)+n);
+saveWallet();adminView();
+msg("تم ⭐","رصيدو بقى "+wallet[phone].toLocaleString("en")+" نقطة","✅");
+});
+}
+function adminCancelOrder(id){
+ask("إلغاء طلب","تلغي الطلب رقم "+id+"؟","❌",()=>{
+orders.find(o=>o.id==id).status="ملغي";
+saveOrders();adminView();
+});
+}
+function adminCancelRide(id){
+ask("إلغاء مشوار","تلغي المشوار رقم "+id+"؟","❌",()=>{
+rides.find(r=>r.id==id).status="ملغي";
+saveRides();adminView();
+});
+}
+</script>
 </body>
 </html>
