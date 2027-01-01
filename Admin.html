@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>إدارة دلڤري</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;font-family:Cairo,system-ui,Tahoma}
+body{margin:0;background:#f3ecec;color:#2b1a1a}
+.wrap{max-width:520px;margin:auto;padding:18px 16px 40px}
+.head{background:linear-gradient(160deg,#e53935,#8e1414);color:#fff;border-radius:26px;padding:20px;text-align:center}
+.head h1{margin:0;font-size:28px;font-weight:900}
+.head p{margin:4px 0 0;color:#ffe9a8;font-weight:800}
+.lbl{font-weight:900;margin:24px 2px 10px;font-size:18px}
+.card{background:#fff;border:1px solid #f0d9d9;border-radius:20px;padding:16px;margin-bottom:11px;box-shadow:0 8px 20px #0000000a}
+.card img{width:100%;max-height:190px;object-fit:cover;border-radius:14px;margin:8px 0}
+.sub{color:#7d6b6b;font-weight:700;line-height:1.9;margin:7px 0}
+.badge{display:inline-block;background:#fff4e5;color:#9a5b00;padding:4px 13px;border-radius:99px;font-weight:900;font-size:12.5px;float:left}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
+button{border:0;padding:13px;border-radius:14px;font-weight:900;cursor:pointer;font-size:15px;width:100%}
+.ok{background:#e53935;color:#fff}
+.no{background:#fee2e2;color:#b91c1c}
+.soft{background:#fdecec;color:#8e1414}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+.stat{background:#fff;border-radius:20px;padding:15px 4px;text-align:center;border:1px solid #f0d9d9}
+.stat b{display:block;font-size:23px;color:#8e1414}
+.stat small{color:#7d6b6b;font-weight:800}
+input{width:100%;border:1.5px solid #f0d9d9;border-radius:16px;padding:15px;font-size:16px;outline:0;background:#fff}
+#login{max-width:420px;margin:60px auto;padding:0 18px;text-align:center}
+.big{background:linear-gradient(135deg,#e53935,#8e1414);color:#fff;padding:17px;border-radius:99px;font-size:18px;margin-top:14px}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+
+<div id="login">
+<div class="head"><h1>🛵 إدارة دلڤري</h1><p>الصفحة دي للإدارة بس</p></div>
+<p class="sub">أدخل الرقم السري</p>
+<input id="pin" type="password" inputmode="numeric" placeholder="الرقم السري">
+<button class="big" onclick="enterAdmin()">دخول ←</button>
+</div>
+
+<div class="wrap hide" id="panel">
+<div class="head"><h1>🛵 لوحة إدارة دلڤري</h1><p>المستخدمين والطلبات والنقاط والتقارير</p></div>
+<div id="body"></div>
+<button class="soft" style="margin-top:24px" onclick="location.reload()">🚪 خروج</button>
+</div>
+
+<script>
+const ADMIN_PIN="1234"; // غيّر الرقم ده لرقمك السري
+let accounts=JSON.parse(localStorage.getItem("umdom_accounts")||"[]");
+let orders=JSON.parse(localStorage.getItem("umdom_orders")||"[]");
+let rides=JSON.parse(localStorage.getItem("delivry_rides")||"[]");
+let wallet=JSON.parse(localStorage.getItem("umdom_wallet")||"{}");
+let topups=JSON.parse(localStorage.getItem("umdom_topups")||"[]");
+const save=()=>localStorage.setItem("umdom_accounts",JSON.stringify(accounts));
+const saveOrders=()=>localStorage.setItem("umdom_orders",JSON.stringify(orders));
+const saveRides=()=>localStorage.setItem("delivry_rides",JSON.stringify(rides));
+const saveWallet=()=>localStorage.setItem("umdom_wallet",JSON.stringify(wallet));
+const saveTopups=()=>localStorage.setItem("umdom_topups",JSON.stringify(topups));
+const total=o=>o.items.filter(c=>c.available!==false).reduce((s,c)=>s+c.price*c.qty,0);
+const lines=o=>o.items.map(c=>(c.available===false?"❌ ":"")+c.name+" × "+c.qty).join("، ");
+
+function enterAdmin(){
+if(document.getElementById("pin").value!==ADMIN_PIN)return alert("الرقم السري غلط ⛔");
+document.getElementById("login").classList.add("hide");
+document.getElementById("panel").classList.remove("hide");
+render();
+}
+
+function render(){
+const done=orders.filter(o=>o.status=="تم التوصيل");
+const sales=done.reduce((s,o)=>s+total(o),0);
+const fees=orders.filter(o=>!["بانتظار تأكيد المتجر","بانتظار الدفع","ملغي"].includes(o.status)).length*300
++rides.filter(r=>r.status!="بانتظار سائق"&&r.status!="ملغي").length*300;
+const pending=accounts.filter(a=>a.status=="قيد المراجعة");
+const pendingTop=topups.filter(t=>t.status!="تم الشحن"&&t.status!="مرفوض");
+
+document.getElementById("body").innerHTML=`
+<div class="stats">
+<div class="stat"><b>${accounts.length}</b><small>مستخدم</small></div>
+<div class="stat"><b>${orders.length}</b><small>طلب</small></div>
+<div class="stat"><b>${rides.length}</b><small>مشوار</small></div>
+<div class="stat"><b>${sales.toLocaleString("en")}</b><small>مبيعات</small></div>
+<div class="stat"><b>${fees.toLocaleString("en")}</b><small>أرباح نقاط</small></div>
+<div class="stat"><b>${pending.length+pendingTop.length}</b><small>بانتظارك</small></div>
+</div>
+
+<div class="lbl">⭐ طلبات شحن النقاط (${pendingTop.length})</div>
+${pendingTop.map(t=>`
+<div class="card"><span class="badge">${t.status}</span><b>${t.name}</b>
+<p class="sub">📱 ${t.phone}<br>المبلغ: ${t.amount.toLocaleString("en")} جنيه<br>رقم العملية: <b>${t.txn}</b></p>
+${t.receipt?`<img src="${t.receipt}">`:""}
+<div class="row">
+<button class="ok" onclick="approveTopup(${t.id})">✅ تأكيد وشحن</button>
+<button class="no" onclick="rejectTopup(${t.id})">رفض</button>
+</div></div>`).join("")||'<p class="sub">لا توجد طلبات شحن</p>'}
+
+<div class="lbl">👥 اعتماد الحسابات (${pending.length})</div>
+${pending.map(a=>`
+<div class="card"><span class="badge">قيد المراجعة</span><b>${a.role}: ${a.name}</b>
+${a.img?`<img src="${a.img}">`:""}
+<p class="sub">📱 ${a.phone}<br>${a.extra||""}${a.bank?"<br>🏦 بنكك: "+a.bank:""}</p>
+<div class="row">
+<button class="ok" onclick="decide('${a.phone}','${a.role}','معتمد')">✅ اعتماد</button>
+<button class="no" onclick="decide('${a.phone}','${a.role}','مرفوض')">رفض</button>
+</div></div>`).join("")||'<p class="sub">لا توجد حسابات بانتظار الاعتماد</p>'}
+
+<div class="lbl">👥 كل المستخدمين (${accounts.length})</div>
+${accounts.map(a=>`
+<div class="card"><span class="badge">${a.status}</span><b>${a.role}: ${a.name}</b>
+<p class="sub">📱 ${a.phone}<br>${a.extra||""}<br>⭐ نقاطو: ${(wallet[a.phone]||0).toLocaleString("en")}</p>
+<div class="row">
+<button class="soft" onclick="adminPoints('${a.phone}')">⭐ نقاط + / -</button>
+<button class="no" onclick="toggleUser('${a.phone}','${a.role}')">${a.status=="موقوف"?"✅ فك الإيقاف":"⛔ إيقاف"}</button>
+</div>
+<button class="no" style="margin-top:9px" onclick="deleteUser('${a.phone}','${a.role}')">🗑️ حذف الحساب</button>
+</div>`).join("")||'<p class="sub">لا يوجد مستخدمون</p>'}
+
+<div class="lbl">🧾 كل الطلبات (${orders.length})</div>
+${[...orders].reverse().map(o=>`
+<div class="card"><span class="badge">${o.status}</span><b>طلب ${o.id}: ${o.customerName}</b>
+<p class="sub">${lines(o)}<br>🏪 ${o.storeName||""}${o.driverName?" • 🛵 "+o.driverName:""}<br>الإجمالي: ${(total(o)+500).toLocaleString("en")} جنيه</p>
+${o.receipt?`<img src="${o.receipt}">`:""}
+${["تم التوصيل","ملغي"].includes(o.status)?"":`<button class="no" onclick="cancelOrder(${o.id})">❌ إلغاء الطلب</button>`}
+</div>`).join("")||'<p class="sub">لا توجد طلبات</p>'}
+
+<div class="lbl">🛺 كل المشاوير (${rides.length})</div>
+${[...rides].reverse().map(r=>`
+<div class="card"><span class="badge">${r.status}</span><b>مشوار ${r.id}: ${r.customerName}</b>
+<p class="sub">🏁 ${r.to}<br>📱 ${r.customerPhone}<br>💰 ${r.fare.toLocaleString("en")} جنيه${r.driverName?" • 🛺 "+r.driverName:""}</p>
+${["تم المشوار","ملغي"].includes(r.status)?"":`<button class="no" onclick="cancelRide(${r.id})">❌ إلغاء المشوار</button>`}
+</div>`).join("")||'<p class="sub">لا توجد مشاوير</p>'}
+`;
+}
+
+function approveTopup(id){
+const t=topups.find(x=>x.id==id);
+t.status="تم الشحن";
+wallet[t.phone]=(wallet[t.phone]||0)+t.amount;
+saveTopups();saveWallet();render();
+alert("اتشحنت "+t.amount.toLocaleString("en")+" نقطة لـ "+t.name+" ⭐");
+}
+function rejectTopup(id){topups.find(x=>x.id==id).status="مرفوض";saveTopups();render();}
+function decide(phone,role,st){
+accounts.find(a=>a.phone==phone&&a.role==role).status=st;
+save();render();
+}
+function toggleUser(phone,role){
+const a=accounts.find(x=>x.phone==phone&&x.role==role);
+a.status=a.status=="موقوف"?"معتمد":"موقوف";
+save();render();
+}
+function deleteUser(phone,role){
+if(!confirm("تحذف الحساب ده نهائياً؟"))return;
+accounts=accounts.filter(x=>!(x.phone==phone&&x.role==role));
+save();render();
+}
+function adminPoints(phone){
+const v=prompt("اكتب الرقم للإضافة، أو بالسالب للخصم\nمثال: 1000 أو -300");
+const n=parseInt(v);
+if(!n)return;
+wallet[phone]=Math.max(0,(wallet[phone]||0)+n);
+saveWallet();render();
+}
+function cancelOrder(id){
+if(!confirm("تلغي الطلب رقم "+id+"؟"))return;
+orders.find(o=>o.id==id).status="ملغي";
+saveOrders();render();
+}
+function cancelRide(id){
+if(!confirm("تلغي المشوار رقم "+id+"؟"))return;
+rides.find(r=>r.id==id).status="ملغي";
+saveRides();render();
+}
+</script>
+</body>
+</html>
