@@ -239,6 +239,77 @@ const a=document.createElement("a");
 a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv"}));
 a.download="delivry-report.csv";a.click();
 }
+<script>
+// ===== حماية احترافية وسجل حركات =====
+let adminLog=JSON.parse(localStorage.getItem("delivry_admin_log")||"[]");
+function logAction(text){
+adminLog.unshift({text,at:new Date().toLocaleString("ar")});
+adminLog=adminLog.slice(0,200);
+localStorage.setItem("delivry_admin_log",JSON.stringify(adminLog));
+}
+// إخفاء زر الشحن الجماعي نهائياً
+const renderBeforeSafe=render;
+render=function(){
+renderBeforeSafe();
+document.querySelectorAll("#bulkBar button").forEach(b=>{
+if(b.textContent.includes("تأكيد كل شحن"))b.style.display="none";
+});
+// تنبيهات الخطر في البطاقات
+document.querySelectorAll("#body .card").forEach(c=>{
+const txt=c.textContent;
+let warn="";
+const txn=(txt.match(/رقم العملية:\s*(\d+)/)||[])[1];
+if(txn&&topups.filter(t=>t.txn==txn&&t.status=="تم الشحن").length)
+warn="⚠️ رقم العملية ده اتشحن قبل كده، ما تأكدو تاني";
+const phone=(txt.match(/📱\s*(\d+)/)||[])[1];
+if(phone&&accounts.filter(a=>a.phone==phone).length>1)
+warn="⚠️ رقم التلفون ده مسجل في أكتر من حساب";
+if(warn&&!c.querySelector(".warn")){
+const d=document.createElement("div");
+d.className="warn alert";d.textContent=warn;
+c.prepend(d);
+}
+});
+// سجل الحركات آخر اللوحة
+let logBox=document.getElementById("logBox");
+if(!logBox){
+logBox=document.createElement("div");logBox.id="logBox";
+document.getElementById("body").appendChild(logBox);
+}
+logBox.innerHTML=`<div class="lbl">🧾 سجل حركات الإدارة</div>`+
+(adminLog.length?adminLog.map(l=>
+`<div class="card"><b>${l.text}</b><p class="sub">${l.at}</p></div>`).join("")
+:'<p class="sub">لسه ما في حركات مسجلة</p>');
+};
+// تأكيد شحنة واحدة مع فحص التكرار
+approveTopup=function(id){
+const t=topups.find(x=>x.id==id);
+if(topups.some(x=>x.id!=id&&x.txn==t.txn&&x.status=="تم الشحن"))
+return alert("⛔ وقف! رقم العملية "+t.txn+" اتشحن قبل كده");
+if(!t.receipt)return alert("⛔ ما في صورة إشعار، ما تأكد");
+if(!confirm("راجعت إشعار بنكك؟\nالمبلغ: "+t.amount.toLocaleString("en")+"\nرقم العملية: "+t.txn))return;
+t.status="تم الشحن";
+wallet[t.phone]=(wallet[t.phone]||0)+t.amount;
+saveTopups();saveWallet();
+logAction("شحن "+t.amount.toLocaleString("en")+" نقطة لـ "+t.name+"، عملية "+t.txn);
+render();
+};
+const decideBefore=decide;
+decide=function(phone,role,st){
+decideBefore(phone,role,st);
+logAction(st+" حساب "+role+" "+phone);render();
+};
+const toggleBefore=toggleUser;
+toggleUser=function(phone,role){
+toggleBefore(phone,role);
+logAction("تغيير حالة "+role+" "+phone);render();
+};
+const orderStatusBefore=setOrderStatus;
+setOrderStatus=function(id,st){
+orderStatusBefore(id,st);
+logAction("طلب "+id+" بقى: "+st);render();
+};
+</script>
 </script>
 </body>
 </html>
