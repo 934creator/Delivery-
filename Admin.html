@@ -311,5 +311,46 @@ logAction("طلب "+id+" بقى: "+st);render();
 };
 </script>
 </script>
+<script>
+// ===== الصلاحيات =====
+const PINS={
+"1234":"المالك",   // غيّر الأرقام دي
+"2222":"مشرف",
+"3333":"مشاهد"
+};
+let myRole="";
+enterAdmin=function(){
+myRole=PINS[pin.value];
+if(!myRole)return alert("الرقم السري غلط ⛔");
+login.classList.add("hide");panel.classList.remove("hide");
+today.textContent="داخل كـ: "+myRole+" • "+new Date().toLocaleDateString("ar",{weekday:"long",day:"numeric",month:"long"});
+load();render();
+logAction("دخول اللوحة: "+myRole);
+};
+const renderBeforeRoles=render;
+render=function(){
+renderBeforeRoles();
+if(myRole=="المالك")return;
+document.querySelectorAll("#panel button").forEach(b=>{
+const t=b.textContent;
+const allowed=t.includes("تحديث")||t.includes("تنزيل")||t.includes("خروج")
+||["الكل","قيد المراجعة","عميل","متجر","سائق","موقوف"].includes(t.trim());
+let block=!allowed;
+if(myRole=="مشرف"){
+block=t.includes("تأكيد وشحن")||t.includes("حذف")
+||t.includes("نقاط +")||t.includes("حفظ الإعدادات")
+||t.includes("تأكيد كل شحن");
+}
+if(block){
+b.disabled=true;
+b.style.opacity=".35";
+b.title="ما عندك صلاحية";
+}
+});
+document.querySelectorAll("#panel select").forEach(s=>{
+if(myRole=="مشاهد")s.disabled=true;
+});
+};
+</script>
 </body>
 </html>
