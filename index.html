@@ -239,6 +239,33 @@ body.dark .inv,body.dark .addBox{background:#2a2138}
 body.dark.glass{background:linear-gradient(160deg,#241a33,#14101a 60%,#241a33)}
 body.dark.glass .store,body.dark.glass .item,body.dark.glass .orderCard,body.dark.glass .bottomNav,body.dark.glass .modalBox{background:rgba(42,33,56,.55);border-color:rgba(255,255,255,.18)}
 </style>
+<!-- ===== وضع السائق داخل التطبيق ===== -->
+<style>
+#driverFab{position:fixed;bottom:152px;left:14px;z-index:50;background:#e53935;color:#fff;border:0;border-radius:99px;padding:13px 19px;font-weight:900;font-size:15px;box-shadow:0 12px 26px #0005;font-family:Cairo,Tahoma}
+#driverOverlay{position:fixed;inset:0;z-index:60;background:#f5f6f8;overflow-y:auto;font-family:Cairo,Tahoma;color:#171a21}
+#driverOverlay *{box-sizing:border-box}
+.doHead{position:sticky;top:0;background:#14171f;color:#fff;padding:16px;display:flex;align-items:center;gap:12px;z-index:2}
+.doHead h2{margin:0;font-size:19px;font-weight:900}
+.doHead p{margin:2px 0 0;color:#9aa3b2;font-weight:700;font-size:12.5px}
+.doClose{background:#e53935;color:#fff;border:0;border-radius:11px;padding:10px 15px;font-weight:900}
+.doBody{max-width:720px;margin:auto;padding:16px 14px 60px}
+.doSeg{display:flex;background:#e9ebef;border-radius:13px;padding:4px;gap:4px;margin-bottom:14px}
+.doSeg button{flex:1;border:0;background:none;padding:11px;border-radius:10px;font-weight:900;color:#6b7280;font-size:14.5px}
+.doSeg button.on{background:#fff;color:#171a21;box-shadow:0 2px 8px #0001}
+.doCard{background:#fff;border:1px solid #e8eaef;border-radius:18px;padding:17px;margin-bottom:12px}
+.doCard h3{margin:0 0 4px;font-size:16.5px;font-weight:900}
+.doCard .doSub{color:#6b7280;font-weight:700;font-size:13.5px;line-height:1.9}
+.doKv{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #f0f1f4;font-weight:700}
+.doKv span{color:#6b7280}
+.doPriceRow{display:flex;gap:9px;margin-top:14px}
+.doPriceRow input{flex:1;border:1.5px solid #e8eaef;border-radius:13px;padding:14px;font-size:16px;font-weight:800;outline:0;text-align:center}
+.doPriceRow input:focus{border-color:#e53935}
+.doAccept{background:#0a8a55;color:#fff;border:0;border-radius:13px;padding:14px 20px;font-weight:900;font-size:15px}
+.doBtn{width:100%;border:0;padding:15px;border-radius:14px;font-weight:900;font-size:15px;margin-top:12px}
+.doOk{background:#e53935;color:#fff}.doSoft{background:#f1f3f6;color:#333a45}
+.doEmpty{text-align:center;color:#9aa3b2;font-weight:800;padding:38px 16px;background:#fff;border:1px dashed #d8dce3;border-radius:18px;line-height:2}
+.doPill{padding:3px 11px;border-radius:99px;font-size:11.5px;font-weight:900;background:#fff3d4;color:#b77900;float:left}
+</style>
 </head>
 <body>
 <div class="phone">
@@ -1412,6 +1439,137 @@ rides.find(r=>r.id==id).status="ملغي";
 saveRides();adminView();
 });
 }
+</script>
+<!-- ===== وضع السائق داخل التطبيق ===== -->
+<style>
+#driverFab{position:fixed;bottom:152px;left:14px;z-index:50;background:#e53935;color:#fff;border:0;border-radius:99px;padding:13px 19px;font-weight:900;font-size:15px;box-shadow:0 12px 26px #0005;font-family:Cairo,Tahoma}
+#driverOverlay{position:fixed;inset:0;z-index:60;background:#f5f6f8;overflow-y:auto;font-family:Cairo,Tahoma;color:#171a21}
+#driverOverlay *{box-sizing:border-box}
+.doHead{position:sticky;top:0;background:#14171f;color:#fff;padding:16px;display:flex;align-items:center;gap:12px;z-index:2}
+.doHead h2{margin:0;font-size:19px;font-weight:900}
+.doHead p{margin:2px 0 0;color:#9aa3b2;font-weight:700;font-size:12.5px}
+.doClose{background:#e53935;color:#fff;border:0;border-radius:11px;padding:10px 15px;font-weight:900}
+.doBody{max-width:720px;margin:auto;padding:16px 14px 60px}
+.doSeg{display:flex;background:#e9ebef;border-radius:13px;padding:4px;gap:4px;margin-bottom:14px}
+.doSeg button{flex:1;border:0;background:none;padding:11px;border-radius:10px;font-weight:900;color:#6b7280;font-size:14.5px}
+.doSeg button.on{background:#fff;color:#171a21;box-shadow:0 2px 8px #0001}
+.doCard{background:#fff;border:1px solid #e8eaef;border-radius:18px;padding:17px;margin-bottom:12px}
+.doCard h3{margin:0 0 4px;font-size:16.5px;font-weight:900}
+.doCard .doSub{color:#6b7280;font-weight:700;font-size:13.5px;line-height:1.9}
+.doKv{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #f0f1f4;font-weight:700}
+.doKv span{color:#6b7280}
+.doPriceRow{display:flex;gap:9px;margin-top:14px}
+.doPriceRow input{flex:1;border:1.5px solid #e8eaef;border-radius:13px;padding:14px;font-size:16px;font-weight:800;outline:0;text-align:center}
+.doPriceRow input:focus{border-color:#e53935}
+.doAccept{background:#0a8a55;color:#fff;border:0;border-radius:13px;padding:14px 20px;font-weight:900;font-size:15px}
+.doBtn{width:100%;border:0;padding:15px;border-radius:14px;font-weight:900;font-size:15px;margin-top:12px}
+.doOk{background:#e53935;color:#fff}.doSoft{background:#f1f3f6;color:#333a45}
+.doEmpty{text-align:center;color:#9aa3b2;font-weight:800;padding:38px 16px;background:#fff;border:1px dashed #d8dce3;border-radius:18px;line-height:2}
+.doPill{padding:3px 11px;border-radius:99px;font-size:11.5px;font-weight:900;background:#fff3d4;color:#b77900;float:left}
+</style>
+<script>
+(function(){
+var me=null,tab="available";
+function ls(k,d){return JSON.parse(localStorage.getItem(k)||d);}
+function orders(){return ls("umdom_orders","[]");}
+function saveOrders(o){localStorage.setItem("umdom_orders",JSON.stringify(o));}
+function num(n){return Number(n||0).toLocaleString("en");}
+function total(o){return o.items.filter(function(c){return c.available!==false;}).reduce(function(s,c){return s+c.price*c.qty;},0);}
+function lines(o){return o.items.map(function(c){return c.name+" × "+c.qty;}).join("، ");}
+function driverAccount(){
+var list=ls("umdom_accounts","[]").filter(function(a){return a.role=="سائق"&&a.status=="معتمد";});
+return list[list.length-1]||null;
+}
+function addFab(){
+if(document.getElementById("driverFab"))return;
+var b=document.createElement("button");
+b.id="driverFab";b.textContent="🛵 السائق";
+b.onclick=openDriver;
+document.body.appendChild(b);
+}
+function openDriver(){
+me=driverAccount();
+if(!me){
+var all=ls("umdom_accounts","[]").filter(function(a){return a.role=="سائق";});
+if(!all.length)return alert("لا يوجد حساب سائق مسجل على هذا الجهاز.\nسجّل كسائق من التطبيق أولاً");
+return alert("يوجد حساب سائق لكن حالته: "+all[all.length-1].status+"\nيجب أن تعتمده الإدارة أولاً");
+}
+var o=document.createElement("div");
+o.id="driverOverlay";
+document.body.appendChild(o);
+renderDriver();
+}
+window.closeDriver=function(){
+var o=document.getElementById("driverOverlay");
+if(o)o.remove();
+};
+window.doTab=function(t){tab=t;renderDriver();};
+function availableOrders(){
+return orders().filter(function(o){
+return ["بانتظار سائق","تم الدفع"].indexOf(o.status)>-1&&!o.driverPhone;
+}).reverse();
+}
+function myOrders(){
+return orders().filter(function(o){return o.driverPhone==me.phone;}).reverse();
+}
+function renderDriver(){
+var avail=availableOrders();
+var h='<div class="doHead"><div style="flex:1"><h2>🛵 '+me.name+"</h2><p>"
++avail.length+" طلب بانتظار سائق</p></div>"
++'<button class="doClose" onclick="closeDriver()">✕ إغلاق</button></div><div class="doBody">'
++'<div class="doSeg"><button class="'+(tab=="available"?"on":"")+'" onclick="doTab(\'available\')">🧾 طلبات متاحة'
++(avail.length?" ("+avail.length+")":"")+"</button>"
++'<button class="'+(tab=="mine"?"on":"")+'" onclick="doTab(\'mine\')">🛵 طلباتي</button></div>';
+if(tab=="available"){
+h+=avail.length?avail.map(function(o){
+return '<div class="doCard"><span class="doPill">'+o.status+"</span>"
++"<h3>طلب رقم "+o.id+" • "+(o.storeName||"متجر")+"</h3>"
++'<p class="doSub">العميل: '+o.customerName+"<br>"+lines(o)
++"<br>قيمة الأصناف: "+num(total(o))+" جنيه</p>"
++'<div class="doPriceRow"><input id="doPrice'+o.id+'" type="number" inputmode="numeric" placeholder="سعر التوصيل (جنيه)">'
++'<button class="doAccept" onclick="doAccept('+o.id+')">✅ قبول الطلب</button></div></div>';
+}).join("")
+:'<div class="doEmpty">🧾<br>لا توجد طلبات بانتظار سائق الآن</div>';
+}else{
+var mine=myOrders();
+h+=mine.length?mine.map(function(o){
+var btn="";
+if(o.status=="تم تعيين سائق")
+btn='<button class="doBtn doOk" onclick="doStatus('+o.id+',\'في الطريق إليك\')">🛵 استلمت الطلب، في الطريق</button>';
+else if(o.status=="في الطريق إليك")
+btn='<button class="doBtn doOk" onclick="doStatus('+o.id+',\'تم التوصيل\')">✅ تم التوصيل</button>';
+return '<div class="doCard"><span class="doPill">'+o.status+"</span>"
++"<h3>طلب رقم "+o.id+" • "+o.customerName+"</h3>"
++'<p class="doSub">'+lines(o)+"<br>رقم العميل: "+o.customerPhone+"</p>"
++'<div class="doKv"><span>سعر توصيلك</span><b>'+num(o.deliveryFee||0)+" جنيه</b></div>"
++btn+"</div>";
+}).join("")
+:'<div class="doEmpty">🛵<br>لم تقبل أي طلب بعد</div>';
+}
+document.getElementById("driverOverlay").innerHTML=h+"</div>";
+}
+window.doAccept=function(id){
+var price=+document.getElementById("doPrice"+id).value;
+if(!price)return alert("أدخل سعر التوصيل أولاً");
+var list=orders();
+var o=list.filter(function(x){return x.id==id;})[0];
+if(o.driverPhone)return alert("قبل سائق آخر هذا الطلب قبلك");
+o.driverName=me.name;
+o.driverPhone=me.phone;
+o.deliveryFee=price;
+o.status="تم تعيين سائق";
+saveOrders(list);
+tab="mine";renderDriver();
+alert("تم قبول الطلب ✅\nسعر التوصيل: "+num(price)+" جنيه");
+};
+window.doStatus=function(id,st){
+var list=orders();
+list.filter(function(o){return o.id==id;})[0].status=st;
+saveOrders(list);renderDriver();
+};
+addFab();
+setInterval(addFab,3000);
+})();
 </script>
 </body>
 </html>
