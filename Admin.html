@@ -352,5 +352,41 @@ if(myRole=="مشاهد")s.disabled=true;
 });
 };
 </script>
+<script>
+// ===== الصلاحيات - نسخة مصلحة =====
+var PINS2={"1234":"المالك","2222":"مشرف","3333":"مشاهد"};
+var myRole2="";
+window.enterAdmin=function(){
+var code=document.getElementById("pin").value.trim();
+myRole2=PINS2[code]||"";
+if(!myRole2){alert("الرقم السري غلط ⛔");return;}
+document.getElementById("login").classList.add("hide");
+document.getElementById("panel").classList.remove("hide");
+document.getElementById("today").textContent="داخل كـ: "+myRole2;
+load();render();applyRoles();
+alert("دخلت كـ: "+myRole2);
+};
+function applyRoles(){
+if(myRole2=="المالك"||!myRole2)return;
+document.querySelectorAll("#panel button").forEach(function(b){
+var t=b.textContent.trim();
+var block=false;
+if(myRole2=="مشاهد"){
+block=["تحديث","تنزيل","خروج","الكل","قيد المراجعة","عميل","متجر","سائق","موقوف"]
+.every(function(x){return t.indexOf(x)==-1;});
+}
+if(myRole2=="مشرف"){
+block=t.indexOf("تأكيد وشحن")>-1||t.indexOf("حذف")>-1
+||t.indexOf("نقاط +")>-1||t.indexOf("حفظ الإعدادات")>-1;
+}
+if(block){b.disabled=true;b.style.opacity=".35";}
+});
+if(myRole2=="مشاهد"){
+document.querySelectorAll("#panel select").forEach(function(s){s.disabled=true;});
+}
+}
+var renderBeforeRoles2=render;
+render=function(){renderBeforeRoles2();applyRoles();};
+</script>
 </body>
 </html>
