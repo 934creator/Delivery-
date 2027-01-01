@@ -1571,5 +1571,70 @@ addFab();
 setInterval(addFab,3000);
 })();
 </script>
+<!-- ===== نقل المتجر والسائق إلى صفحة الحساب ===== -->
+<style>
+#storeFab,#driverFab{display:none!important}
+.roleMenuBtn{display:flex;align-items:center;gap:13px;width:100%;background:#14171f;color:#fff;border:0;border-radius:17px;padding:17px;margin:10px 0;font-family:Cairo,Tahoma;text-align:right;box-shadow:0 10px 22px #0002}
+.roleMenuBtn .rmIcon{font-size:25px}
+.roleMenuBtn b{font-size:16.5px;display:block}
+.roleMenuBtn small{color:#ffc61a;font-weight:800}
+.roleMenuBtn .rmChev{margin-right:auto;color:#9aa3b2;font-size:21px}
+</style>
+<script>
+(function(){
+function ls(k,d){return JSON.parse(localStorage.getItem(k)||d);}
+function approved(role){
+var list=ls("umdom_accounts","[]").filter(function(a){return a.role==role&&a.status=="معتمد";});
+return list[list.length-1]||null;
+}
+function waitingOrders(){
+return ls("umdom_orders","[]").filter(function(o){
+return ["بانتظار سائق","تم الدفع"].indexOf(o.status)>-1&&!o.driverPhone;
+}).length;
+}
+function isAccountScreen(){
+var text=document.body.innerText||"";
+return text.indexOf("تسجيل الخروج")>-1
+||text.indexOf("بياناتي")>-1
+||text.indexOf("حسابي")>-1&&text.indexOf("نقاطي")>-1;
+}
+function inject(){
+if(document.getElementById("roleMenu"))return;
+if(!isAccountScreen())return;
+var store=approved("متجر"),driver=approved("سائق");
+if(!store&&!driver)return;
+// نبحث عن عنصر تسجيل الخروج لنضع الأزرار قبله
+var target=null;
+document.querySelectorAll("button,a,div").forEach(function(el){
+if(!target&&el.children.length==0&&el.textContent.trim().indexOf("تسجيل الخروج")>-1)
+target=el;
+});
+var box=document.createElement("div");
+box.id="roleMenu";
+var h="";
+if(driver){
+var n=waitingOrders();
+h+='<button class="roleMenuBtn" onclick="document.getElementById(\'driverFab\').click()">'
++'<span class="rmIcon">🛵</span><span><b>طلبات التوصيل</b><small>'
++(n?n+" طلب بانتظار سائق في منطقتك":"لا توجد طلبات الآن")
++'</small></span><span class="rmChev">‹</span></button>';
+}
+if(store){
+h+='<button class="roleMenuBtn" onclick="document.getElementById(\'storeFab\').click()">'
++'<span class="rmIcon">🏪</span><span><b>متجري</b><small>منتجاتي وطلبات المحل</small></span>'
++'<span class="rmChev">‹</span></button>';
+}
+box.innerHTML=h;
+if(target&&target.parentElement){
+var host=target;
+while(host.parentElement&&host.parentElement.children.length<3)host=host.parentElement;
+host.parentElement.insertBefore(box,host);
+}else{
+document.body.appendChild(box);
+}
+}
+setInterval(inject,800);
+})();
+</script>
 </body>
 </html>
