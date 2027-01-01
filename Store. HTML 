@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>دلڤري | المتجر</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--red:#e53935;--dark:#14171f;--gray:#6b7280;--line:#e8eaef;--bg:#f5f6f8;--green:#0a8a55}
+*{box-sizing:border-box;font-family:Cairo,system-ui,Tahoma;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:#171a21}
+button{cursor:pointer;font-family:inherit}
+.hide{display:none!important}
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:var(--dark)}
+.loginCard{width:100%;max-width:380px;text-align:center;color:#fff}
+.logo{font-size:32px;font-weight:900}.logo span{color:var(--red)}
+.loginCard p{color:#9aa3b2;font-weight:700;margin:6px 0 26px}
+.loginCard input{width:100%;padding:16px;border-radius:15px;border:1.5px solid #2b313e;background:#1c2029;color:#fff;font-size:17px;text-align:center;outline:0}
+.big{width:100%;background:var(--red);color:#fff;border:0;padding:16px;border-radius:15px;font-size:16.5px;font-weight:900;margin-top:12px}
+.ghost{width:100%;background:none;color:#ffc61a;border:0;padding:13px;font-weight:900}
+.topbar{position:sticky;top:0;z-index:6;background:#fffffff2;backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:14px 16px}
+.topbar h1{margin:0;font-size:20px;font-weight:900}
+.topbar p{margin:2px 0 0;color:var(--gray);font-weight:700;font-size:13px}
+main{max-width:720px;margin:auto;padding:16px 14px 108px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:14px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px}
+.kpi small{color:var(--gray);font-weight:800}.kpi b{display:block;font-size:25px}
+.sec{font-size:16.5px;font-weight:900;margin:22px 2px 11px}
+.list{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.item{display:flex;align-items:center;gap:12px;width:100%;background:#fff;border:0;border-bottom:1px solid #f0f1f4;padding:13px 14px;text-align:right}
+.item:last-child{border-bottom:0}
+.thumb{width:58px;height:58px;border-radius:15px;object-fit:cover;background:#fff1f1;flex:none}
+.noImg{width:58px;height:58px;border-radius:15px;background:#fff1f1;display:flex;align-items:center;justify-content:center;font-size:25px;flex:none}
+.mid{flex:1;min-width:0}
+.name{font-weight:900;font-size:15.5px}
+.desc{color:var(--gray);font-weight:600;font-size:13px;margin-top:1px}
+.price{font-weight:900;color:var(--red);white-space:nowrap}
+.pill{padding:3px 10px;border-radius:99px;font-size:11.5px;font-weight:900}
+.p-green{background:#e7f6ee;color:var(--green)}
+.p-yellow{background:#fff3d4;color:#b77900}
+.p-red{background:#ffecec;color:#c62828}
+.p-gray{background:#eef0f3;color:#4a5260}
+.p-blue{background:#e8f0fe;color:#1a56c4}
+.switch{width:52px;height:30px;border-radius:99px;border:0;background:#d8dce3;position:relative;flex:none;transition:.2s}
+.switch:after{content:"";position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 2px 6px #0003}
+.switch.on{background:var(--green)}
+.switch.on:after{transform:translateX(-22px)}
+.empty{text-align:center;color:#9aa3b2;font-weight:800;padding:38px 16px;background:#fff;border:1px dashed #d8dce3;border-radius:18px}
+.empty .e{font-size:38px;display:block;margin-bottom:8px}
+.seg{display:flex;background:#e9ebef;border-radius:13px;padding:4px;gap:4px;margin-bottom:13px;overflow-x:auto;scrollbar-width:none}
+.seg::-webkit-scrollbar{display:none}
+.seg button{flex:1;border:0;background:none;padding:9px 13px;border-radius:10px;font-weight:800;color:var(--gray);white-space:nowrap;font-size:13.5px}
+.seg button.on{background:#fff;color:#171a21;box-shadow:0 2px 8px #0001}
+.bottomNav{position:fixed;bottom:0;left:0;right:0;z-index:7;background:#fffffff5;backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;padding:7px 6px calc(7px + env(safe-area-inset-bottom))}
+.bottomNav button{flex:1;background:none;border:0;color:#98a0ad;font-weight:800;font-size:11.5px;padding:5px 0 2px;position:relative}
+.bottomNav button .ic{display:block;font-size:21px;line-height:1.25}
+.bottomNav button.on{color:var(--red)}
+.badge{position:absolute;top:0;inset-inline-start:calc(50% - 24px);background:var(--red);color:#fff;min-width:19px;height:19px;border-radius:99px;font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center;padding:0 5px}
+.sheetWrap{position:fixed;inset:0;z-index:20;background:#0008;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:#fff;width:100%;max-width:560px;max-height:93vh;overflow-y:auto;border-radius:26px 26px 0 0;padding:12px 20px calc(22px + env(safe-area-inset-bottom));animation:up .22s ease}
+@keyframes up{from{transform:translateY(50px);opacity:.5}}
+.grab{width:46px;height:5px;background:#dde1e8;border-radius:99px;margin:2px auto 15px}
+.sheet h2{margin:0;font-size:21px;font-weight:900}
+.sheet .sub{color:var(--gray);font-weight:700;margin:4px 0 8px}
+label{display:block;font-weight:900;margin:16px 0 7px}
+input,select{width:100%;border:1.5px solid var(--line);border-radius:13px;padding:14px;font-size:15.5px;outline:0;background:#fff}
+input:focus,select:focus{border-color:var(--red)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.photoBox{border:2px dashed #d8dce3;border-radius:16px;padding:20px;text-align:center;color:var(--gray);font-weight:900;cursor:pointer}
+.photoBox img{width:100%;max-height:210px;object-fit:cover;border-radius:13px}
+.kv{display:flex;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid #f0f1f4;font-weight:700}
+.kv span{color:var(--gray)}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.actions button{border:0;padding:15px 8px;border-radius:14px;font-weight:900;font-size:15px}
+.actions .full{grid-column:1/-1}
+.ok{background:var(--red);color:#fff}.greenBtn{background:var(--green);color:#fff}
+.no{background:#fff1f1;color:#c62828}.soft{background:#f1f3f6;color:#333a45}
+.darkBtn{background:var(--dark);color:#fff}
+.openBtn{width:100%;border:0;padding:16px;border-radius:16px;font-weight:900;font-size:16px;margin-bottom:14px}
+</style>
+</head>
+<body>
+<div id="login"><div class="loginCard">
+<div class="logo">🏪 دلڤري <span>متجر</span></div>
+<p>ادخل برقم تلفون المحل المسجل</p>
+<input id="phone" inputmode="tel" placeholder="09xxxxxxxx" onkeydown="if(event.key=='Enter')enterStore()">
+<button class="big" onclick="enterStore()">دخول ←</button>
+<button class="ghost" onclick="demoStore()">تجربة بمحل تجريبي</button>
+</div></div>
+
+<div id="app" class="hide">
+<header class="topbar"><h1 id="storeName"></h1><p id="storeSub"></p></header>
+<main id="body"></main>
+<nav class="bottomNav" id="nav"></nav>
+</div>
+<div id="sheetBox"></div>
+
+<script>
+var me=null,page="orders",catFilter="الكل",editId=null,photoData="";
+var NAV=[["orders","🧾","الطلبات"],["products","📦","منتجاتي"],["add","➕","إضافة"],["account","💰","حسابي"]];
+var CATS=["وجبات","مشروبات","لحوم","خضار وفواكه","مواد غذائية","ألبان وبيض","حلويات","أخرى"];
+var UNITS=["حبة","طلب","كيلو","نص كيلو","ربع كيلو","علبة","كيس","قارورة","طبق"];
+function accounts(){return JSON.parse(localStorage.getItem("umdom_accounts")||"[]");}
+function products(){return JSON.parse(localStorage.getItem("umdom_products")||"[]");}
+function saveProducts(p){localStorage.setItem("umdom_products",JSON.stringify(p));}
+function orders(){return JSON.parse(localStorage.getItem("umdom_orders")||"[]");}
+function saveOrders(o){localStorage.setItem("umdom_orders",JSON.stringify(o));}
+function num(n){return Number(n||0).toLocaleString("en");}
+function myProducts(){return products().filter(function(p){return p.storePhone==me.phone;});}
+function myOrders(){return orders().filter(function(o){
+return o.storePhone==me.phone||o.storeName==me.name;});}
+function total(o){return o.items.filter(function(c){return c.available!==false;})
+.reduce(function(s,c){return s+c.price*c.qty;},0);}
+function lines(o){return o.items.map(function(c){
+return (c.available===false?"❌ ":"")+c.name+" × "+c.qty;}).join("، ");}
+function enterStore(){
+var phone=document.getElementById("phone").value.trim();
+var a=accounts().filter(function(x){return x.phone==phone&&x.role=="متجر";})[0];
+if(!a)return alert("الرقم ده ما مسجل كمتجر.\nسجل من تطبيق العميل كمتجر أول");
+if(a.status=="قيد المراجعة")return alert("حسابك لسه بانتظار اعتماد الإدارة ⏳");
+if(a.status!="معتمد")return alert("الحساب "+a.status+"، راجع الإدارة");
+me=a;start();
+}
+function demoStore(){
+me={name:"بقالة النور (تجريبي)",phone:"0900000000",role:"متجر",status:"معتمد"};
+if(!myProducts().length){
+var p=products();
+[["سكر 1 كيلو",1800,"كيس","مواد غذائية"],["بيض طبق",6500,"طبق","ألبان وبيض"],
+["زيت 1 لتر",4200,"قارورة","مواد غذائية"],["لبن 1 لتر",1500,"قارورة","ألبان وبيض"]]
+.forEach(function(x,i){p.push({id:Date.now()+i,storePhone:me.phone,storeName:me.name,
+name:x[0],price:x[1],unit:x[2],cat:x[3],img:"",available:true});});
+saveProducts(p);
+}
+start();
+}
+function start(){
+document.getElementById("login").classList.add("hide");
+document.getElementById("app").classList.remove("hide");
+document.getElementById("storeName").textContent="🏪 "+me.name;
+render();
+setInterval(function(){if(page=="orders")render();},15000);
+}
+function setPage(p){
+if(p=="add"){openProductForm(null);return;}
+page=p;window.scrollTo(0,0);render();
+}
+function isOpen(){return localStorage.getItem("store_open_"+me.phone)!="0";}
+function toggleOpen(){
+localStorage.setItem("store_open_"+me.phone,isOpen()?"0":"1");render();
+}
+function pill(s){
+var c="p-gray";
+if(["تم التوصيل","تم الدفع"].indexOf(s)>-1)c="p-green";
+else if(s.indexOf("بانتظار")>-1)c="p-yellow";
+else if(s=="ملغي")c="p-red";
+else if(s.indexOf("الطريق")>-1)c="p-blue";
+return '<span class="pill '+c+'">'+s+"</span>";
+}
+function render(){
+var newOrders=myOrders().filter(function(o){return o.status=="بانتظار تأكيد المتجر";});
+document.getElementById("storeSub").textContent=(isOpen()?"🟢 المحل مفتوح ويستقبل طلبات":"🔴 المحل مقفول")
++" • "+myProducts().filter(function(p){return p.available;}).length+" منتج متوفر";
+document.getElementById("nav").innerHTML=NAV.map(function(n){
+return '<button class="'+(page==n[0]?"on":"")+'" onclick="setPage(\''+n[0]+'\')">'
++(n[0]=="orders"&&newOrders.length?'<span class="badge">'+newOrders.length+"</span>":"")
++'<span class="ic">'+n[1]+"</span>"+n[2]+"</button>";}).join("");
+var h="";
+if(page=="orders"){
+h+='<button class="openBtn" style="background:'+(isOpen()?"#ffecec;color:#c62828":"#e7f6ee;color:#0a8a55")
++'" onclick="toggleOpen()">'+(isOpen()?"🔴 قفل المحل مؤقتاً":"🟢 فتح المحل واستقبال الطلبات")+"</button>";
+var list=myOrders().slice().reverse();
+h+='<div class="sec">طلبات المحل ('+list.length+")</div>";
+h+=list.length?'<div class="list">'+list.map(function(o){
+return '<button class="item" onclick="openOrder('+o.id+')">'
++'<span class="noImg">🧾</span><span class="mid"><span class="name">'+o.customerName
++'</span><span class="desc" style="display:block">'+lines(o)+"</span></span>"
++'<span style="text-align:left"><span class="price">'+num(total(o))+"</span><br>"+pill(o.status)
++'</span></button>';}).join("")+"</div>"
+:'<div class="empty"><span class="e">🧾</span>لسه ما جاك طلب</div>';
+}
+if(page=="products"){
+var cats=["الكل"].concat(CATS.filter(function(c){
+return myProducts().some(function(p){return p.cat==c;});}));
+h+='<div class="seg">'+cats.map(function(c){
+return '<button class="'+(catFilter==c?"on":"")+'" onclick="catFilter=\''+c+'\';render()">'+c+"</button>";
+}).join("")+"</div>";
+var list2=myProducts().filter(function(p){return catFilter=="الكل"||p.cat==catFilter;});
+h+=list2.length?'<div class="list">'+list2.map(function(p){
+return '<div class="item" style="'+(p.available?"":"opacity:.55")+'">'
++(p.img?'<img class="thumb" src="'+p.img+'">':'<span class="noImg">📦</span>')
++'<button class="mid" style="background:none;border:0;text-align:right;padding:0" onclick="openProductForm('+p.id+')">'
++'<span class="name">'+p.name+'</span><span class="desc" style="display:block">'
++p.cat+" • "+p.unit+"</span></button>"
++'<span class="price">'+num(p.price)+"</span>"
++'<button class="switch '+(p.available?"on":"")+'" onclick="toggleProduct('+p.id+')" title="متوفر؟"></button></div>';
+}).join("")+"</div>"
+:'<div class="empty"><span class="e">📦</span>ما عندك منتجات هنا<br>اضغط ➕ إضافة تحت</div>';
+h+='<p style="color:#6b7280;font-weight:700;text-align:center">المفتاح الأخضر = متوفر عند العميل • اضغط على المنتج للتعديل</p>';
+}
+if(page=="account"){
+var done=myOrders().filter(function(o){return o.status=="تم التوصيل";});
+var sales=done.reduce(function(s,o){return s+total(o);},0);
+h+='<div class="kpis">'
++'<div class="kpi"><small>💰 مبيعات منجزة</small><b>'+num(sales)+'</b></div>'
++'<div class="kpi"><small>🧾 طلبات منجزة</small><b>'+done.length+'</b></div>'
++'<div class="kpi"><small>📦 منتجاتك</small><b>'+myProducts().length+'</b></div>'
++'<div class="kpi"><small>✅ المتوفر منها</small><b>'
++myProducts().filter(function(p){return p.available;}).length+'</b></div></div>';
+h+='<div class="list">'
++'<div class="item"><span class="noImg">🏪</span><span class="mid"><span class="name">'+me.name
++'</span><span class="desc" style="display:block">'+me.phone+"</span></span></div>"
++'<button class="item" onclick="location.reload()"><span class="noImg">🚪</span>'
++'<span class="mid"><span class="name">تسجيل الخروج</span></span></button></div>';
+}
+document.getElementById("body").innerHTML=h;
+}
+function sheet(html){
+document.getElementById("sheetBox").innerHTML=
+'<div class="sheetWrap" onclick="if(event.target==this)closeSheet()"><div class="sheet"><div class="grab"></div>'
++html+"</div></div>";
+}
+function closeSheet(){document.getElementById("sheetBox").innerHTML="";}
+function openProductForm(id){
+editId=id;photoData="";
+var p=id?products().filter(function(x){return x.id==id;})[0]:null;
+if(p)photoData=p.img||"";
+sheet("<h2>"+(p?"✏️ تعديل منتج":"➕ منتج جديد")+'</h2><p class="sub">حيظهر عند العميل طوالي بعد الحفظ</p>'
++'<label>صورة المنتج</label><div class="photoBox" onclick="document.getElementById(\'photo\').click()" id="photoBox">'
++(photoData?'<img src="'+photoData+'">':"📷 اضغط لاختيار صورة")+"</div>"
++'<input id="photo" type="file" accept="image/*" class="hide" onchange="pickPhoto(this)">'
++'<label>اسم المنتج</label><input id="pName" placeholder="مثال: لحمة عجالي" value="'+(p?p.name:"")+'">'
++'<div class="two"><div><label>السعر (جنيه)</label><input id="pPrice" type="number" inputmode="numeric" placeholder="0" value="'+(p?p.price:"")+'"></div>'
++'<div><label>الوحدة</label><select id="pUnit">'
++UNITS.map(function(u){return "<option "+(p&&p.unit==u?"selected":"")+">"+u+"</option>";}).join("")
++"</select></div></div>"
++'<label>التصنيف</label><select id="pCat">'
++CATS.map(function(c){return "<option "+(p&&p.cat==c?"selected":"")+">"+c+"</option>";}).join("")
++"</select>"
++'<div class="actions"><button class="ok full" onclick="saveProduct()">💾 حفظ المنتج</button>'
++(p?'<button class="no" onclick="deleteProduct('+p.id+')">🗑️ حذف</button>':"")
++'<button class="soft '+(p?"":"full")+'" onclick="closeSheet()">إلغاء</button></div>');
+}
+function pickPhoto(input){
+var file=input.files[0];if(!file)return;
+var img=new Image();
+img.onload=function(){
+var c=document.createElement("canvas");
+var scale=Math.min(1,700/img.width);
+c.width=img.width*scale;c.height=img.height*scale;
+c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+photoData=c.toDataURL("image/jpeg",.72);
+document.getElementById("photoBox").innerHTML='<img src="'+photoData+'">';
+};
+img.src=URL.createObjectURL(file);
+}
+function saveProduct(){
+var name=document.getElementById("pName").value.trim();
+var price=+document.getElementById("pPrice").value;
+if(!name)return alert("اكتب اسم المنتج");
+if(!price)return alert("اكتب السعر");
+var list=products();
+if(editId){
+var p=list.filter(function(x){return x.id==editId;})[0];
+p.name=name;p.price=price;p.img=photoData;
+p.unit=document.getElementById("pUnit").value;
+p.cat=document.getElementById("pCat").value;
+}else{
+list.push({id:Date.now(),storePhone:me.phone,storeName:me.name,name:name,price:price,
+unit:document.getElementById("pUnit").value,cat:document.getElementById("pCat").value,
+img:photoData,available:true});
+}
+saveProducts(list);closeSheet();page="products";render();
+alert("اتحفظ ✅ وحيظهر عند العميل");
+}
+function toggleProduct(id){
+var list=products(),p=list.filter(function(x){return x.id==id;})[0];
+p.available=!p.available;saveProducts(list);render();
+}
+function deleteProduct(id){
+if(!confirm("تحذف المنتج نهائياً؟"))return;
+saveProducts(products().filter(function(x){return x.id!=id;}));
+closeSheet();render();
+}
+function kv(k,v){return '<div class="kv"><span>'+k+"</span><b>"+(v||"—")+"</b></div>";}
+function openOrder(id){
+var o=orders().filter(function(x){return x.id==id;})[0];
+var btns="";
+if(o.status=="بانتظار تأكيد المتجر")
+btns='<button class="greenBtn" onclick="orderAction('+id+',\'بانتظار الدفع\')">✅ تأكيد الطلب</button>'
++'<button class="no" onclick="orderAction('+id+',\'ملغي\')">رفض</button>';
+else if(o.status=="تم الدفع")
+btns='<button class="ok full" onclick="orderAction('+id+',\'في الطريق إليك\')">🛵 جاهز، سلّم للسائق</button>';
+sheet("<h2>طلب #"+o.id+'</h2><p class="sub">'+o.customerName+" • "+o.customerPhone+"</p>"
++o.items.map(function(c){return kv((c.available===false?"❌ ":"")+c.name+" × "+c.qty,num(c.price*c.qty));}).join("")
++kv("إجمالي الأصناف",num(total(o))+" جنيه")+kv("الحالة",o.status)
++'<div class="actions">'+btns
++'<button class="soft full" onclick="closeSheet()">إغلاق</button></div>');
+}
+function orderAction(id,st){
+var list=orders();
+list.filter(function(o){return o.id==id;})[0].status=st;
+saveOrders(list);closeSheet();render();
+}
+</script>
+</body>
+</html>
