@@ -9,38 +9,36 @@
 *{box-sizing:border-box;font-family:Cairo,system-ui,Tahoma}
 body{margin:0;background:#f4f5f7;color:#171a21}
 .wrap{max-width:860px;margin:auto;padding:0 14px 48px}
-.head{background:#171a21;color:#fff;border-radius:0 0 28px 28px;padding:26px 20px 22px;margin:0 -14px;text-align:right;box-shadow:0 18px 36px #0003}
+.head{background:#171a21;color:#fff;border-radius:0 0 28px 28px;padding:26px 20px;margin:0 -14px;box-shadow:0 18px 36px #0003}
 .head h1{margin:0;font-size:25px;font-weight:900}
 .head h1:before{content:"● ";color:#e53935}
 .head p{margin:5px 0 0;color:#aeb6c2;font-weight:700;font-size:14px}
-.lbl{font-weight:900;margin:30px 2px 12px;font-size:17px;color:#171a21}
+.lbl{font-weight:900;margin:30px 2px 12px;font-size:17px}
 .lbl:before{content:"";display:inline-block;width:5px;height:18px;background:#e53935;border-radius:99px;margin-left:9px;vertical-align:-3px}
 .card{background:#fff;border:1px solid #e7e9ee;border-radius:18px;padding:16px;margin-bottom:10px;box-shadow:0 4px 14px #171a2108}
-.card b{font-size:15.5px}
 .card img{width:100%;max-height:200px;object-fit:cover;border-radius:13px;margin:9px 0}
 .sub{color:#68707d;font-weight:600;line-height:1.95;margin:7px 0;font-size:14px}
 .badge{background:#eef7f1;color:#087a4d;padding:5px 12px;border-radius:99px;font-weight:800;font-size:12px;float:left}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}
-button{border:0;padding:12px;border-radius:12px;font-weight:800;cursor:pointer;font-size:14px;width:100%;transition:.15s}
-button:active{transform:scale(.98)}
+button{border:0;padding:12px;border-radius:12px;font-weight:800;cursor:pointer;font-size:14px;width:100%}
+button:disabled{opacity:.35}
 .ok{background:#e53935;color:#fff}
 .no{background:#fff1f1;color:#c62828;border:1px solid #ffd7d7}
 .soft{background:#f1f3f6;color:#333a45}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
-.stat{background:#fff;border-radius:18px;padding:17px 4px 13px;text-align:center;border:1px solid #e7e9ee;box-shadow:0 4px 14px #171a2108;border-top:4px solid #e53935}
-.stat b{display:block;font-size:23px;color:#171a21}
-.stat small{color:#68707d;font-weight:700;font-size:12px}
-input,select{width:100%;border:1.5px solid #e0e4ea;border-radius:13px;padding:13px 15px;font-size:15px;outline:0;background:#fff;color:#171a21}
-input:focus,select:focus{border-color:#e53935;box-shadow:0 0 0 4px #e5393518}
+.stat{background:#fff;border-radius:18px;padding:17px 4px 13px;text-align:center;border:1px solid #e7e9ee;border-top:4px solid #e53935}
+.stat b{display:block;font-size:23px}.stat small{color:#68707d;font-weight:700;font-size:12px}
+input,select{width:100%;border:1.5px solid #e0e4ea;border-radius:13px;padding:13px 15px;font-size:15px;outline:0;background:#fff}
+input:focus{border-color:#e53935;box-shadow:0 0 0 4px #e5393518}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:14px 2px 5px;scrollbar-width:none}
 .chips button{width:auto;flex:none;padding:9px 19px;border-radius:99px;background:#fff;border:1.5px solid #e0e4ea;color:#333a45}
-.chips button.on{background:#171a21;color:#fff;border-color:#171a21}
+.chips button.on{background:#171a21;color:#fff}
 .barRow{margin:11px 0;font-weight:700;font-size:14px}
 .bar{height:10px;background:#eef0f3;border-radius:99px;overflow:hidden;margin-top:6px}
-.bar i{display:block;height:100%;background:linear-gradient(90deg,#ffc61a,#e53935);border-radius:99px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#ffc61a,#e53935)}
 #login{max-width:420px;margin:64px auto;padding:0 18px;text-align:center}
 #login .head{margin:0 0 18px;border-radius:24px;text-align:center}
-.big{background:#e53935;color:#fff;padding:16px;border-radius:14px;font-size:17px;margin-top:14px;box-shadow:0 12px 24px #e5393533}
+.big{background:#e53935;color:#fff;padding:16px;border-radius:14px;font-size:17px;margin-top:14px}
 .hide{display:none!important}
 .alert{background:#171a21;color:#ffc61a;border-radius:16px;padding:15px;font-weight:800;margin-top:14px;text-align:center}
 @media(min-width:700px){.stats{grid-template-columns:repeat(6,1fr)}}
@@ -49,7 +47,6 @@ input:focus,select:focus{border-color:#e53935;box-shadow:0 0 0 4px #e5393518}
 <body>
 <div id="login">
 <div class="head"><h1>🛵 إدارة دلڤري</h1><p>الصفحة دي للإدارة بس</p></div>
-<p class="sub">أدخل الرقم السري</p>
 <input id="pin" type="password" inputmode="numeric" placeholder="الرقم السري">
 <button class="big" onclick="enterAdmin()">دخول ←</button>
 </div>
@@ -68,9 +65,11 @@ input:focus,select:focus{border-color:#e53935;box-shadow:0 0 0 4px #e5393518}
 </div>
 
 <script>
-const ADMIN_PIN="1234"; // غيّر الرقم ده
-let accounts=[],orders=[],rides=[],wallet={},topups=[],filter="الكل";
-let prices=JSON.parse(localStorage.getItem("delivry_prices")||'{"delivery":500,"service":300,"rideIn":1000,"rideOut":2000}');
+var PINS={"1234":"المالك","2222":"مشرف","3333":"مشاهد"}; // غيّر الأرقام
+var myRole="",filter="الكل";
+var accounts=[],orders=[],rides=[],wallet={},topups=[];
+var prices=JSON.parse(localStorage.getItem("delivry_prices")||'{"delivery":500,"service":300,"rideIn":1000,"rideOut":2000}');
+var adminLog=JSON.parse(localStorage.getItem("delivry_admin_log")||"[]");
 function load(){
 accounts=JSON.parse(localStorage.getItem("umdom_accounts")||"[]");
 orders=JSON.parse(localStorage.getItem("umdom_orders")||"[]");
@@ -78,315 +77,208 @@ rides=JSON.parse(localStorage.getItem("delivry_rides")||"[]");
 wallet=JSON.parse(localStorage.getItem("umdom_wallet")||"{}");
 topups=JSON.parse(localStorage.getItem("umdom_topups")||"[]");
 }
-const save=()=>localStorage.setItem("umdom_accounts",JSON.stringify(accounts));
-const saveOrders=()=>localStorage.setItem("umdom_orders",JSON.stringify(orders));
-const saveRides=()=>localStorage.setItem("delivry_rides",JSON.stringify(rides));
-const saveWallet=()=>localStorage.setItem("umdom_wallet",JSON.stringify(wallet));
-const saveTopups=()=>localStorage.setItem("umdom_topups",JSON.stringify(topups));
-const total=o=>o.items.filter(c=>c.available!==false).reduce((s,c)=>s+c.price*c.qty,0);
-const lines=o=>o.items.map(c=>(c.available===false?"❌ ":"")+c.name+" × "+c.qty).join("، ");
-const num=n=>n.toLocaleString("en");
-
+function save(){localStorage.setItem("umdom_accounts",JSON.stringify(accounts));}
+function saveOrders(){localStorage.setItem("umdom_orders",JSON.stringify(orders));}
+function saveRides(){localStorage.setItem("delivry_rides",JSON.stringify(rides));}
+function saveWallet(){localStorage.setItem("umdom_wallet",JSON.stringify(wallet));}
+function saveTopups(){localStorage.setItem("umdom_topups",JSON.stringify(topups));}
+function num(n){return Number(n||0).toLocaleString("en");}
+function total(o){return o.items.filter(function(c){return c.available!==false;}).reduce(function(s,c){return s+c.price*c.qty;},0);}
+function lines(o){return o.items.map(function(c){return (c.available===false?"❌ ":"")+c.name+" × "+c.qty;}).join("، ");}
+function logAction(t){
+adminLog.unshift({text:myRole+": "+t,at:new Date().toLocaleString("ar")});
+adminLog=adminLog.slice(0,200);
+localStorage.setItem("delivry_admin_log",JSON.stringify(adminLog));
+}
 function enterAdmin(){
-if(pin.value!==ADMIN_PIN)return alert("الرقم السري غلط ⛔");
-login.classList.add("hide");panel.classList.remove("hide");
-today.textContent=new Date().toLocaleDateString("ar",{weekday:"long",day:"numeric",month:"long"});
-load();render();
+myRole=PINS[document.getElementById("pin").value.trim()]||"";
+if(!myRole)return alert("الرقم السري غلط ⛔");
+document.getElementById("login").classList.add("hide");
+document.getElementById("panel").classList.remove("hide");
+document.getElementById("today").textContent="داخل كـ: "+myRole+" • "+new Date().toLocaleDateString("ar",{weekday:"long",day:"numeric",month:"long"});
+load();logAction("دخول اللوحة");render();
 }
 function refresh(){load();render();alert("اتحدثت البيانات 🔄");}
 function setFilter(f){filter=f;render();}
 function applySearch(){
-const q=search.value.trim();
-document.querySelectorAll("#body .card").forEach(c=>{
-c.style.display=!q||c.textContent.includes(q)?"":"none";
-});
+var q=document.getElementById("search").value.trim();
+document.querySelectorAll("#body .card").forEach(function(c){
+c.style.display=!q||c.textContent.indexOf(q)>-1?"":"none";});
 }
+function countBy(list,key){var o={};list.forEach(function(x){o[x[key]]=(o[x[key]]||0)+1;});return o;}
 function bars(title,obj){
-const max=Math.max(1,...Object.values(obj));
-return `<div class="lbl">${title}</div><div class="card">`+
-Object.entries(obj).map(([k,v])=>`
-<div class="barRow">${k}: ${v}<div class="bar"><i style="width:${v/max*100}%"></i></div></div>`).join("")+"</div>";
+var vals=Object.values(obj),max=Math.max.apply(null,[1].concat(vals));
+return '<div class="lbl">'+title+'</div><div class="card">'+
+Object.keys(obj).map(function(k){
+return '<div class="barRow">'+k+": "+obj[k]+'<div class="bar"><i style="width:'+(obj[k]/max*100)+'%"></i></div></div>';
+}).join("")+"</div>";
 }
-function countBy(list,key){
-const o={};list.forEach(x=>o[x[key]]=(o[x[key]]||0)+1);return o;
+function dis(kind){
+if(myRole=="المالك")return "";
+if(myRole=="مشاهد")return "disabled";
+if(kind=="money"||kind=="danger")return "disabled";
+return "";
 }
-
 function render(){
-const done=orders.filter(o=>o.status=="تم التوصيل");
-const sales=done.reduce((s,o)=>s+total(o),0);
-const fees=orders.filter(o=>!["بانتظار تأكيد المتجر","بانتظار الدفع","ملغي"].includes(o.status)).length*prices.service
-+rides.filter(r=>!["بانتظار سائق","ملغي"].includes(r.status)).length*prices.service;
-const pending=accounts.filter(a=>a.status=="قيد المراجعة");
-const pendingTop=topups.filter(t=>!["تم الشحن","مرفوض"].includes(t.status));
-const waiting=pending.length+pendingTop.length;
-alertBox.innerHTML=waiting?`<div class="alert">🔔 عندك ${waiting} حاجة بانتظارك: ${pending.length} اعتماد حساب و${pendingTop.length} شحن نقاط</div>`:"";
-chips.innerHTML=["الكل","قيد المراجعة","عميل","متجر","سائق","موقوف"].map(f=>
-`<button class="${filter==f?"on":""}" onclick="setFilter('${f}')">${f}</button>`).join("");
-const users=accounts.filter(a=>filter=="الكل"||a.role==filter||a.status==filter);
-
-body.innerHTML=`
-<div class="stats">
-<div class="stat"><b>${accounts.length}</b><small>مستخدم</small></div>
-<div class="stat"><b>${orders.length}</b><small>طلب</small></div>
-<div class="stat"><b>${rides.length}</b><small>مشوار</small></div>
-<div class="stat"><b>${num(sales)}</b><small>مبيعات</small></div>
-<div class="stat"><b>${num(fees)}</b><small>أرباح نقاط</small></div>
-<div class="stat"><b>${waiting}</b><small>بانتظارك</small></div>
-</div>
-${bars("📊 الطلبات حسب الحالة",countBy(orders,"status"))}
-${bars("👥 المستخدمين حسب النوع",countBy(accounts,"role"))}
-
-<div class="lbl">⭐ شحن النقاط (${pendingTop.length})</div>
-${pendingTop.map(t=>`
-<div class="card"><span class="badge">${t.status}</span><b>${t.name}</b>
-<p class="sub">📱 ${t.phone}<br>المبلغ: ${num(t.amount)} جنيه<br>رقم العملية: <b>${t.txn}</b></p>
-${t.receipt?`<img src="${t.receipt}">`:""}
-<div class="row"><button class="ok" onclick="approveTopup(${t.id})">✅ تأكيد وشحن</button>
-<button class="no" onclick="rejectTopup(${t.id})">رفض</button></div></div>`).join("")||'<p class="sub">لا توجد طلبات شحن</p>'}
-
-<div class="lbl">✅ اعتماد الحسابات (${pending.length})</div>
-${pending.map(a=>`
-<div class="card"><span class="badge">قيد المراجعة</span><b>${a.role}: ${a.name}</b>
-${a.img?`<img src="${a.img}">`:""}
-<p class="sub">📱 ${a.phone}<br>${a.extra||""}${a.bank?"<br>🏦 بنكك: "+a.bank:""}</p>
-<div class="row"><button class="ok" onclick="decide('${a.phone}','${a.role}','معتمد')">✅ اعتماد</button>
-<button class="no" onclick="decide('${a.phone}','${a.role}','مرفوض')">رفض</button></div></div>`).join("")||'<p class="sub">لا توجد حسابات منتظرة</p>'}
-
-<div class="lbl">👥 المستخدمين (${users.length})</div>
-${users.map(a=>`
-<div class="card"><span class="badge">${a.status}</span><b>${a.role}: ${a.name}</b>
-<p class="sub">📱 ${a.phone}<br>${a.extra||""}${a.bank?"<br>🏦 "+a.bank:""}<br>⭐ نقاطو: ${num(wallet[a.phone]||0)}</p>
-<div class="row">
-<button class="soft" onclick="adminPoints('${a.phone}')">⭐ نقاط + / -</button>
-<button class="soft" onclick="editUser('${a.phone}','${a.role}')">✏️ تعديل الاسم</button>
-</div>
-<div class="row">
-<button class="no" onclick="toggleUser('${a.phone}','${a.role}')">${a.status=="موقوف"?"✅ فك الإيقاف":"⛔ إيقاف"}</button>
-<button class="no" onclick="deleteUser('${a.phone}','${a.role}')">🗑️ حذف</button>
-</div></div>`).join("")||'<p class="sub">لا يوجد مستخدمون</p>'}
-
-<div class="lbl">🧾 الطلبات (${orders.length})</div>
-${[...orders].reverse().map(o=>`
-<div class="card"><span class="badge">${o.status}</span><b>طلب ${o.id}: ${o.customerName}</b>
-<p class="sub">📱 ${o.customerPhone}<br>${lines(o)}<br>🏪 ${o.storeName||""}${o.driverName?" • 🛵 "+o.driverName:""}<br>الإجمالي: ${num(total(o)+prices.delivery)} جنيه</p>
-${o.receipt?`<img src="${o.receipt}">`:""}
-<select onchange="setOrderStatus(${o.id},this.value)">
-${["بانتظار تأكيد المتجر","بانتظار الدفع","تم الدفع","في الطريق إليك","تم التوصيل","ملغي"].map(s=>
-`<option ${o.status==s?"selected":""}>${s}</option>`).join("")}
-</select></div>`).join("")||'<p class="sub">لا توجد طلبات</p>'}
-
-<div class="lbl">🛺 المشاوير (${rides.length})</div>
-${[...rides].reverse().map(r=>`
-<div class="card"><span class="badge">${r.status}</span><b>مشوار ${r.id}: ${r.customerName}</b>
-<p class="sub">🏁 ${r.to}<br>📱 ${r.customerPhone}<br>💰 ${num(r.fare)} جنيه${r.driverName?" • 🛺 "+r.driverName:""}</p>
-<select onchange="setRideStatus(${r.id},this.value)">
-${["بانتظار سائق","السائق في الطريق","تم المشوار","ملغي"].map(s=>
-`<option ${r.status==s?"selected":""}>${s}</option>`).join("")}
-</select></div>`).join("")||'<p class="sub">لا توجد مشاوير</p>'}
-
-<div class="lbl">⚙️ الأسعار والإعلان</div>
-<div class="card">
-<p class="sub">🛵 سعر التوصيل</p><input id="pDelivery" type="number" value="${prices.delivery}">
-<p class="sub">⭐ رسوم الخدمة بالنقاط</p><input id="pService" type="number" value="${prices.service}">
-<p class="sub">🛺 مشوار داخل أم دوم</p><input id="pRideIn" type="number" value="${prices.rideIn}">
-<p class="sub">🛣️ مشوار برة أم دوم</p><input id="pRideOut" type="number" value="${prices.rideOut}">
-<p class="sub">📣 إعلان يظهر للعملاء</p>
-<input id="announce" placeholder="مثال: التوصيل مجاناً يوم الجمعة" value="${localStorage.getItem("delivry_announce")||""}">
-<button class="ok" style="margin-top:12px" onclick="saveSettings()">💾 حفظ الإعدادات</button>
-</div>`;
+var done=orders.filter(function(o){return o.status=="تم التوصيل";});
+var sales=done.reduce(function(s,o){return s+total(o);},0);
+var pending=accounts.filter(function(a){return a.status=="قيد المراجعة";});
+var pendingTop=topups.filter(function(t){return ["تم الشحن","مرفوض"].indexOf(t.status)==-1;});
+var waiting=pending.length+pendingTop.length;
+document.getElementById("alertBox").innerHTML=waiting?
+'<div class="alert">🔔 عندك '+waiting+" حاجة بانتظارك: "+pending.length+" اعتماد و"+pendingTop.length+" شحن</div>":"";
+document.getElementById("chips").innerHTML=["الكل","قيد المراجعة","عميل","متجر","سائق","موقوف"].map(function(f){
+return '<button class="'+(filter==f?"on":"")+'" onclick="setFilter(\''+f+'\')">'+f+"</button>";}).join("");
+var users=accounts.filter(function(a){return filter=="الكل"||a.role==filter||a.status==filter;});
+var h="";
+h+='<div class="stats">'
++'<div class="stat"><b>'+accounts.length+'</b><small>مستخدم</small></div>'
++'<div class="stat"><b>'+orders.length+'</b><small>طلب</small></div>'
++'<div class="stat"><b>'+rides.length+'</b><small>مشوار</small></div>'
++'<div class="stat"><b>'+num(sales)+'</b><small>مبيعات</small></div>'
++'<div class="stat"><b>'+waiting+'</b><small>بانتظارك</small></div>'
++'<div class="stat"><b>'+myRole+'</b><small>صلاحيتك</small></div></div>';
+h+=bars("📊 الطلبات حسب الحالة",countBy(orders,"status"));
+h+=bars("👥 المستخدمين حسب النوع",countBy(accounts,"role"));
+h+='<div class="lbl">⚡ إجراءات جماعية</div><div class="row">'
++'<button class="ok" '+dis("work")+' onclick="bulkApprove()">✅ اعتماد كل الحسابات المنتظرة ('+pending.length+')</button>'
++'<button class="soft" '+dis("work")+' onclick="bulkCancel()">🧹 إلغاء الطلبات العالقة</button></div>';
+h+='<div class="lbl">⭐ شحن النقاط ('+pendingTop.length+')</div>';
+h+=pendingTop.map(function(t){
+var dup=topups.some(function(x){return x.id!=t.id&&x.txn==t.txn&&x.status=="تم الشحن";});
+return '<div class="card">'+(dup?'<div class="alert">⚠️ رقم العملية اتشحن قبل كده</div>':"")
++'<span class="badge">'+t.status+"</span><b>"+t.name+"</b>"
++'<p class="sub">📱 '+t.phone+"<br>المبلغ: "+num(t.amount)+" جنيه<br>رقم العملية: <b>"+t.txn+"</b></p>"
++(t.receipt?'<img src="'+t.receipt+'">':"")
++'<div class="row"><button class="ok" '+dis("money")+' onclick="approveTopup('+t.id+')">✅ تأكيد وشحن</button>'
++'<button class="no" '+dis("money")+' onclick="rejectTopup('+t.id+')">رفض</button></div></div>';
+}).join("")||'<p class="sub">لا توجد طلبات شحن</p>';
+h+='<div class="lbl">✅ اعتماد الحسابات ('+pending.length+')</div>';
+h+=pending.map(function(a){
+var dup=accounts.filter(function(x){return x.phone==a.phone;}).length>1;
+return '<div class="card">'+(dup?'<div class="alert">⚠️ الرقم مسجل في أكتر من حساب</div>':"")
++'<span class="badge">قيد المراجعة</span><b>'+a.role+": "+a.name+"</b>"
++(a.img?'<img src="'+a.img+'">':"")
++'<p class="sub">📱 '+a.phone+"<br>"+(a.extra||"")+(a.bank?"<br>🏦 بنكك: "+a.bank:"")+"</p>"
++'<div class="row"><button class="ok" '+dis("work")+' onclick="decide(\''+a.phone+"','"+a.role+'\',\'معتمد\')">✅ اعتماد</button>'
++'<button class="no" '+dis("work")+' onclick="decide(\''+a.phone+"','"+a.role+'\',\'مرفوض\')">رفض</button></div></div>';
+}).join("")||'<p class="sub">لا توجد حسابات منتظرة</p>';
+h+='<div class="lbl">👥 المستخدمين ('+users.length+')</div>';
+h+=users.map(function(a){
+return '<div class="card"><span class="badge">'+a.status+"</span><b>"+a.role+": "+a.name+"</b>"
++'<p class="sub">📱 '+a.phone+"<br>"+(a.extra||"")+(a.bank?"<br>🏦 "+a.bank:"")+"<br>⭐ نقاطو: "+num(wallet[a.phone]||0)+"</p>"
++'<div class="row"><button class="soft" '+dis("money")+' onclick="adminPoints(\''+a.phone+'\')">⭐ نقاط + / -</button>'
++'<button class="soft" '+dis("work")+' onclick="editUser(\''+a.phone+"','"+a.role+'\')">✏️ تعديل الاسم</button></div>'
++'<div class="row"><button class="no" '+dis("work")+' onclick="toggleUser(\''+a.phone+"','"+a.role+'\')">'+(a.status=="موقوف"?"✅ فك الإيقاف":"⛔ إيقاف")+"</button>"
++'<button class="no" '+dis("danger")+' onclick="deleteUser(\''+a.phone+"','"+a.role+'\')">🗑️ حذف</button></div></div>';
+}).join("")||'<p class="sub">لا يوجد مستخدمون</p>';
+h+='<div class="lbl">🧾 الطلبات ('+orders.length+')</div>';
+h+=orders.slice().reverse().map(function(o){
+return '<div class="card"><span class="badge">'+o.status+"</span><b>طلب "+o.id+": "+o.customerName+"</b>"
++'<p class="sub">📱 '+o.customerPhone+"<br>"+lines(o)+"<br>🏪 "+(o.storeName||"")+(o.driverName?" • 🛵 "+o.driverName:"")+"<br>الإجمالي: "+num(total(o)+prices.delivery)+" جنيه</p>"
++(o.receipt?'<img src="'+o.receipt+'">':"")
++'<select '+dis("work")+' onchange="setOrderStatus('+o.id+',this.value)">'
++["بانتظار تأكيد المتجر","بانتظار الدفع","تم الدفع","في الطريق إليك","تم التوصيل","ملغي"].map(function(s){
+return "<option "+(o.status==s?"selected":"")+">"+s+"</option>";}).join("")+"</select></div>";
+}).join("")||'<p class="sub">لا توجد طلبات</p>';
+h+='<div class="lbl">🛺 المشاوير ('+rides.length+')</div>';
+h+=rides.slice().reverse().map(function(r){
+return '<div class="card"><span class="badge">'+r.status+"</span><b>مشوار "+r.id+": "+r.customerName+"</b>"
++'<p class="sub">🏁 '+r.to+"<br>📱 "+r.customerPhone+"<br>💰 "+num(r.fare)+" جنيه"+(r.driverName?" • 🛺 "+r.driverName:"")+"</p>"
++'<select '+dis("work")+' onchange="setRideStatus('+r.id+',this.value)">'
++["بانتظار سائق","السائق في الطريق","تم المشوار","ملغي"].map(function(s){
+return "<option "+(r.status==s?"selected":"")+">"+s+"</option>";}).join("")+"</select></div>";
+}).join("")||'<p class="sub">لا توجد مشاوير</p>';
+h+='<div class="lbl">⚙️ الأسعار والإعلان</div><div class="card">'
++'<p class="sub">🛵 سعر التوصيل</p><input id="pDelivery" type="number" value="'+prices.delivery+'">'
++'<p class="sub">⭐ رسوم الخدمة</p><input id="pService" type="number" value="'+prices.service+'">'
++'<p class="sub">🛺 مشوار داخل أم دوم</p><input id="pRideIn" type="number" value="'+prices.rideIn+'">'
++'<p class="sub">🛣️ مشوار برة أم دوم</p><input id="pRideOut" type="number" value="'+prices.rideOut+'">'
++'<p class="sub">📣 إعلان للعملاء</p><input id="announce" value="'+(localStorage.getItem("delivry_announce")||"")+'">'
++'<button class="ok" '+dis("danger")+' style="margin-top:12px" onclick="saveSettings()">💾 حفظ الإعدادات</button></div>';
+h+='<div class="lbl">🧾 سجل الحركات</div>';
+h+=adminLog.length?adminLog.map(function(l){
+return '<div class="card"><b>'+l.text+'</b><p class="sub">'+l.at+"</p></div>";}).join("")
+:'<p class="sub">لسه ما في حركات</p>';
+document.getElementById("body").innerHTML=h;
 applySearch();
 }
-
-function approveTopup(id){
-const t=topups.find(x=>x.id==id);
-t.status="تم الشحن";wallet[t.phone]=(wallet[t.phone]||0)+t.amount;
-saveTopups();saveWallet();render();
+function bulkApprove(){
+var list=accounts.filter(function(a){return a.status=="قيد المراجعة";});
+if(!list.length)return alert("ما في حسابات منتظرة");
+if(!confirm("تعتمد "+list.length+" حساب؟"))return;
+list.forEach(function(a){a.status="معتمد";});
+save();logAction("اعتماد جماعي "+list.length+" حساب");render();
 }
-function rejectTopup(id){topups.find(x=>x.id==id).status="مرفوض";saveTopups();render();}
-function decide(phone,role,st){accounts.find(a=>a.phone==phone&&a.role==role).status=st;save();render();}
+function bulkCancel(){
+var list=orders.filter(function(o){return o.status=="بانتظار تأكيد المتجر";});
+if(!list.length)return alert("ما في طلبات عالقة");
+if(!confirm("تلغي "+list.length+" طلب عالق؟"))return;
+list.forEach(function(o){o.status="ملغي";});
+saveOrders();logAction("إلغاء "+list.length+" طلب عالق");render();
+}
+function approveTopup(id){
+var t=topups.filter(function(x){return x.id==id;})[0];
+if(topups.some(function(x){return x.id!=id&&x.txn==t.txn&&x.status=="تم الشحن";}))
+return alert("⛔ رقم العملية اتشحن قبل كده");
+if(!t.receipt)return alert("⛔ ما في صورة إشعار");
+if(!confirm("راجعت بنكك؟\nالمبلغ: "+num(t.amount)+"\nالعملية: "+t.txn))return;
+t.status="تم الشحن";wallet[t.phone]=(wallet[t.phone]||0)+t.amount;
+saveTopups();saveWallet();logAction("شحن "+num(t.amount)+" لـ "+t.name+" عملية "+t.txn);render();
+}
+function rejectTopup(id){
+topups.filter(function(x){return x.id==id;})[0].status="مرفوض";
+saveTopups();logAction("رفض شحنة "+id);render();
+}
+function decide(phone,role,st){
+accounts.filter(function(a){return a.phone==phone&&a.role==role;})[0].status=st;
+save();logAction(st+" "+role+" "+phone);render();
+}
 function toggleUser(phone,role){
-const a=accounts.find(x=>x.phone==phone&&x.role==role);
-a.status=a.status=="موقوف"?"معتمد":"موقوف";save();render();
+var a=accounts.filter(function(x){return x.phone==phone&&x.role==role;})[0];
+a.status=a.status=="موقوف"?"معتمد":"موقوف";
+save();logAction("حالة "+role+" "+phone+": "+a.status);render();
 }
 function deleteUser(phone,role){
 if(!confirm("تحذف الحساب نهائياً؟"))return;
-accounts=accounts.filter(x=>!(x.phone==phone&&x.role==role));save();render();
+accounts=accounts.filter(function(x){return !(x.phone==phone&&x.role==role);});
+save();logAction("حذف "+role+" "+phone);render();
 }
 function editUser(phone,role){
-const a=accounts.find(x=>x.phone==phone&&x.role==role);
-const n=prompt("الاسم الجديد",a.name);
-if(n){a.name=n;save();render();}
+var a=accounts.filter(function(x){return x.phone==phone&&x.role==role;})[0];
+var n=prompt("الاسم الجديد",a.name);
+if(n){a.name=n;save();logAction("تعديل اسم "+phone);render();}
 }
 function adminPoints(phone){
-const n=parseInt(prompt("رقم للإضافة، أو بالسالب للخصم\nمثال: 1000 أو -300"));
+var n=parseInt(prompt("رقم للإضافة أو بالسالب للخصم"));
 if(!n)return;
-wallet[phone]=Math.max(0,(wallet[phone]||0)+n);saveWallet();render();
+wallet[phone]=Math.max(0,(wallet[phone]||0)+n);
+saveWallet();logAction("نقاط "+phone+": "+n);render();
 }
-function setOrderStatus(id,st){orders.find(o=>o.id==id).status=st;saveOrders();render();}
-function setRideStatus(id,st){rides.find(r=>r.id==id).status=st;saveRides();render();}
+function setOrderStatus(id,st){
+orders.filter(function(o){return o.id==id;})[0].status=st;
+saveOrders();logAction("طلب "+id+": "+st);render();
+}
+function setRideStatus(id,st){
+rides.filter(function(r){return r.id==id;})[0].status=st;
+saveRides();logAction("مشوار "+id+": "+st);render();
+}
 function saveSettings(){
-prices={delivery:+pDelivery.value||500,service:+pService.value||300,rideIn:+pRideIn.value||1000,rideOut:+pRideOut.value||2000};
+prices={delivery:+document.getElementById("pDelivery").value||500,
+service:+document.getElementById("pService").value||300,
+rideIn:+document.getElementById("pRideIn").value||1000,
+rideOut:+document.getElementById("pRideOut").value||2000};
 localStorage.setItem("delivry_prices",JSON.stringify(prices));
-localStorage.setItem("delivry_announce",announce.value.trim());
-render();alert("اتحفظت الإعدادات ✅");
+localStorage.setItem("delivry_announce",document.getElementById("announce").value.trim());
+logAction("تغيير الإعدادات");render();alert("اتحفظت ✅");
 }
 function exportData(){
-let csv="النوع,الاسم,الهاتف,الحالة\n";
-accounts.forEach(a=>csv+=`${a.role},${a.name},${a.phone},${a.status}\n`);
-csv+="\nالطلب,العميل,المتجر,السائق,الحالة,الإجمالي\n";
-orders.forEach(o=>csv+=`${o.id},${o.customerName},${o.storeName||""},${o.driverName||""},${o.status},${total(o)+prices.delivery}\n`);
-const a=document.createElement("a");
+var csv="النوع,الاسم,الهاتف,الحالة\n";
+accounts.forEach(function(a){csv+=a.role+","+a.name+","+a.phone+","+a.status+"\n";});
+var a=document.createElement("a");
 a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv"}));
 a.download="delivry-report.csv";a.click();
 }
-<script>
-// ===== حماية احترافية وسجل حركات =====
-let adminLog=JSON.parse(localStorage.getItem("delivry_admin_log")||"[]");
-function logAction(text){
-adminLog.unshift({text,at:new Date().toLocaleString("ar")});
-adminLog=adminLog.slice(0,200);
-localStorage.setItem("delivry_admin_log",JSON.stringify(adminLog));
-}
-// إخفاء زر الشحن الجماعي نهائياً
-const renderBeforeSafe=render;
-render=function(){
-renderBeforeSafe();
-document.querySelectorAll("#bulkBar button").forEach(b=>{
-if(b.textContent.includes("تأكيد كل شحن"))b.style.display="none";
-});
-// تنبيهات الخطر في البطاقات
-document.querySelectorAll("#body .card").forEach(c=>{
-const txt=c.textContent;
-let warn="";
-const txn=(txt.match(/رقم العملية:\s*(\d+)/)||[])[1];
-if(txn&&topups.filter(t=>t.txn==txn&&t.status=="تم الشحن").length)
-warn="⚠️ رقم العملية ده اتشحن قبل كده، ما تأكدو تاني";
-const phone=(txt.match(/📱\s*(\d+)/)||[])[1];
-if(phone&&accounts.filter(a=>a.phone==phone).length>1)
-warn="⚠️ رقم التلفون ده مسجل في أكتر من حساب";
-if(warn&&!c.querySelector(".warn")){
-const d=document.createElement("div");
-d.className="warn alert";d.textContent=warn;
-c.prepend(d);
-}
-});
-// سجل الحركات آخر اللوحة
-let logBox=document.getElementById("logBox");
-if(!logBox){
-logBox=document.createElement("div");logBox.id="logBox";
-document.getElementById("body").appendChild(logBox);
-}
-logBox.innerHTML=`<div class="lbl">🧾 سجل حركات الإدارة</div>`+
-(adminLog.length?adminLog.map(l=>
-`<div class="card"><b>${l.text}</b><p class="sub">${l.at}</p></div>`).join("")
-:'<p class="sub">لسه ما في حركات مسجلة</p>');
-};
-// تأكيد شحنة واحدة مع فحص التكرار
-approveTopup=function(id){
-const t=topups.find(x=>x.id==id);
-if(topups.some(x=>x.id!=id&&x.txn==t.txn&&x.status=="تم الشحن"))
-return alert("⛔ وقف! رقم العملية "+t.txn+" اتشحن قبل كده");
-if(!t.receipt)return alert("⛔ ما في صورة إشعار، ما تأكد");
-if(!confirm("راجعت إشعار بنكك؟\nالمبلغ: "+t.amount.toLocaleString("en")+"\nرقم العملية: "+t.txn))return;
-t.status="تم الشحن";
-wallet[t.phone]=(wallet[t.phone]||0)+t.amount;
-saveTopups();saveWallet();
-logAction("شحن "+t.amount.toLocaleString("en")+" نقطة لـ "+t.name+"، عملية "+t.txn);
-render();
-};
-const decideBefore=decide;
-decide=function(phone,role,st){
-decideBefore(phone,role,st);
-logAction(st+" حساب "+role+" "+phone);render();
-};
-const toggleBefore=toggleUser;
-toggleUser=function(phone,role){
-toggleBefore(phone,role);
-logAction("تغيير حالة "+role+" "+phone);render();
-};
-const orderStatusBefore=setOrderStatus;
-setOrderStatus=function(id,st){
-orderStatusBefore(id,st);
-logAction("طلب "+id+" بقى: "+st);render();
-};
-</script>
-</script>
-<script>
-// ===== الصلاحيات =====
-const PINS={
-"1234":"المالك",   // غيّر الأرقام دي
-"2222":"مشرف",
-"3333":"مشاهد"
-};
-let myRole="";
-enterAdmin=function(){
-myRole=PINS[pin.value];
-if(!myRole)return alert("الرقم السري غلط ⛔");
-login.classList.add("hide");panel.classList.remove("hide");
-today.textContent="داخل كـ: "+myRole+" • "+new Date().toLocaleDateString("ar",{weekday:"long",day:"numeric",month:"long"});
-load();render();
-logAction("دخول اللوحة: "+myRole);
-};
-const renderBeforeRoles=render;
-render=function(){
-renderBeforeRoles();
-if(myRole=="المالك")return;
-document.querySelectorAll("#panel button").forEach(b=>{
-const t=b.textContent;
-const allowed=t.includes("تحديث")||t.includes("تنزيل")||t.includes("خروج")
-||["الكل","قيد المراجعة","عميل","متجر","سائق","موقوف"].includes(t.trim());
-let block=!allowed;
-if(myRole=="مشرف"){
-block=t.includes("تأكيد وشحن")||t.includes("حذف")
-||t.includes("نقاط +")||t.includes("حفظ الإعدادات")
-||t.includes("تأكيد كل شحن");
-}
-if(block){
-b.disabled=true;
-b.style.opacity=".35";
-b.title="ما عندك صلاحية";
-}
-});
-document.querySelectorAll("#panel select").forEach(s=>{
-if(myRole=="مشاهد")s.disabled=true;
-});
-};
-</script>
-<script>
-// ===== الصلاحيات - نسخة مصلحة =====
-var PINS2={"1234":"المالك","2222":"مشرف","3333":"مشاهد"};
-var myRole2="";
-window.enterAdmin=function(){
-var code=document.getElementById("pin").value.trim();
-myRole2=PINS2[code]||"";
-if(!myRole2){alert("الرقم السري غلط ⛔");return;}
-document.getElementById("login").classList.add("hide");
-document.getElementById("panel").classList.remove("hide");
-document.getElementById("today").textContent="داخل كـ: "+myRole2;
-load();render();applyRoles();
-alert("دخلت كـ: "+myRole2);
-};
-function applyRoles(){
-if(myRole2=="المالك"||!myRole2)return;
-document.querySelectorAll("#panel button").forEach(function(b){
-var t=b.textContent.trim();
-var block=false;
-if(myRole2=="مشاهد"){
-block=["تحديث","تنزيل","خروج","الكل","قيد المراجعة","عميل","متجر","سائق","موقوف"]
-.every(function(x){return t.indexOf(x)==-1;});
-}
-if(myRole2=="مشرف"){
-block=t.indexOf("تأكيد وشحن")>-1||t.indexOf("حذف")>-1
-||t.indexOf("نقاط +")>-1||t.indexOf("حفظ الإعدادات")>-1;
-}
-if(block){b.disabled=true;b.style.opacity=".35";}
-});
-if(myRole2=="مشاهد"){
-document.querySelectorAll("#panel select").forEach(function(s){s.disabled=true;});
-}
-}
-var renderBeforeRoles2=render;
-render=function(){renderBeforeRoles2();applyRoles();};
 </script>
 </body>
 </html>
