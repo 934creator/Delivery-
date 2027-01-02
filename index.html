@@ -1725,7 +1725,7 @@ function showUpdateToast(){
 }
 })();
 </script>
-<!-- ===== مفتاح الدولة التلقائي ===== -->
+<!-- ===== مفتاح الدولة القابل للتحرير ===== -->
 <script>
 (function(){
 var COUNTRIES={
@@ -1750,93 +1750,71 @@ var COUNTRIES={
 "380":["أوكرانيا","🇺🇦"],"55":["البرازيل","🇧🇷"]
 };
 
-function detect(raw){
-  var n=String(raw||"").replace(/[\s\-()]/g,"");
-  if(/^0\d{9}$/.test(n))
-    return {code:"249",name:"السودان",flag:"🇸🇩",phone:"+249"+n.slice(1)};
-  if(n.indexOf("00")==0)n="+"+n.slice(2);
-  if(n.indexOf("+")!=0)return null;
-  var d=n.slice(1);
-  for(var len=3;len>=1;len--){
-    var c=d.slice(0,len);
-    if(COUNTRIES[c]&&d.length>len+4)
-      return {code:c,name:COUNTRIES[c][0],flag:COUNTRIES[c][1],phone:n};
-  }
-  return null;
-}
-window.detectCountry=detect;
-
-function isPhone(el){
-  return el&&el.tagName=="INPUT"&&
-    (el.id=="lPhone"||el.id=="rPhone"||el.type=="tel"||
-     /هاتف|تلفون|phone/i.test((el.placeholder||"")+(el.id||"")));
-}
-function label(el){
-  var lab=document.getElementById("countryLab_"+el.id);
-  if(!lab){
-    lab=document.createElement("div");
-    lab.id="countryLab_"+el.id;
-    lab.style.cssText="font-weight:900;font-size:13.5px;margin:6px 4px 0;font-family:Cairo,Tahoma;min-height:18px";
-    var field=el.closest(".field")||el.parentElement;
-    field.parentElement.insertBefore(lab,field.nextSibling);
-  }
-  return lab;
-}
-function badge(el){
+function setup(el){
+  if(!el||el.dataset.codeReady)return;
   var field=el.closest(".field");
-  return field?field.querySelector(".code"):null;
-}
-function prepare(el){
-  if(el.dataset.countryReady)return;
-  el.dataset.countryReady="1";
+  var badge=field?field.querySelector(".code"):null;
+  if(!badge)return;
+  el.dataset.codeReady="1";
   el.type="text";
   el.setAttribute("inputmode","tel");
   el.setAttribute("dir","ltr");
   el.style.textAlign="left";
-  el.placeholder="+249912345678";
-  label(el);
+  el.placeholder="9xxxxxxxx";
+  el.dataset.dialCode="249";
+
+  badge.innerHTML='<span class="flagBox">🇸🇩</span> +'
+    +'<input class="dialInput" value="249" inputmode="numeric" maxlength="3" '
+    +'style="width:42px;border:0;outline:0;background:none;font:inherit;font-weight:900;text-align:left;padding:0">';
+  badge.style.cursor="text";
+  var flag=badge.querySelector(".flagBox");
+  var dial=badge.querySelector(".dialInput");
+
+  var lab=document.createElement("div");
+  lab.style.cssText="font-weight:900;font-size:13.5px;margin:6px 4px 0;font-family:Cairo,Tahoma;min-height:18px;color:#0a8a55";
+  lab.textContent="🇸🇩 السودان";
+  field.parentElement.insertBefore(lab,field.nextSibling);
+
+  badge.addEventListener("click",function(){dial.focus();dial.select();});
+  dial.addEventListener("input",function(){
+    dial.value=dial.value.replace(/\D/g,"").slice(0,3);
+    var c=COUNTRIES[dial.value];
+    if(c){
+      flag.textContent=c[1];
+      el.dataset.dialCode=dial.value;
+      lab.textContent=c[1]+" "+c[0];
+      lab.style.color="#0a8a55";
+    }else{
+      flag.textContent="🌍";
+      lab.textContent=dial.value?"مفتاح دولة غير معروف":"اكتب مفتاح الدولة";
+      lab.style.color="#b77900";
+    }
+  });
+  el.addEventListener("input",function(){
+    el.value=el.value.replace(/[^\d]/g,"");
+    if(el.value.indexOf("0")==0)el.value=el.value.slice(1);
+  });
 }
-function refresh(el){
-  var lab=label(el),b=badge(el),c=detect(el.value);
-  if(c){
-    if(b)b.textContent=c.flag+" +"+c.code;
-    lab.textContent=c.flag+" "+c.name+" (+"+c.code+")";
-    lab.style.color="#0a8a55";
-    el.style.borderColor="#0a8a55";
-  }else if(el.value.trim().length>2){
-    lab.textContent="اكتب الرقم بمفتاح الدولة، مثال: ‎+249912345678";
-    lab.style.color="#b77900";
-    el.style.borderColor="";
-  }else{
-    if(b)b.textContent="🇸🇩 +249";
-    lab.textContent="";
-    el.style.borderColor="";
-  }
+function fullPhone(el){
+  var num=el.value.replace(/\D/g,"").replace(/^0/,"");
+  return "+"+(el.dataset.dialCode||"249")+num;
 }
-document.addEventListener("input",function(e){
-  if(!isPhone(e.target))return;
-  prepare(e.target);
-  refresh(e.target);
-});
-document.addEventListener("focusin",function(e){
-  if(isPhone(e.target))prepare(e.target);
-});
-document.addEventListener("blur",function(e){
-  var el=e.target;
-  if(!isPhone(el)||!el.value.trim())return;
-  var c=detect(el.value);
-  if(c){el.value=c.phone;refresh(el);}
-  else{
-    var lab=label(el);
-    lab.textContent="⚠️ رقم غير صحيح، اكتبه بمفتاح الدولة";
-    lab.style.color="#e53935";
-    el.style.borderColor="#e53935";
-  }
+// قبل ما التطبيق يقرأ الرقم، نركّب المفتاح مع الرقم
+document.addEventListener("click",function(e){
+  var btn=e.target.closest("button");
+  if(!btn||!/تسجيل الدخول|إنشاء حساب|تسجيل/.test(btn.textContent))return;
+  ["lPhone","rPhone"].forEach(function(id){
+    var el=document.getElementById(id);
+    if(el&&el.value.trim()&&el.value.indexOf("+")!=0){
+      var local=el.value;
+      el.value=fullPhone(el);
+      setTimeout(function(){el.value=local;},300);
+    }
+  });
 },true);
 setInterval(function(){
   ["lPhone","rPhone"].forEach(function(id){
-    var el=document.getElementById(id);
-    if(el)prepare(el);
+    setup(document.getElementById(id));
   });
 },700);
 })();
