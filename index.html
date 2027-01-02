@@ -1827,5 +1827,24 @@ setInterval(function(){
   });
 },1500);
 </script>
+<script>
+// ===== إصلاح مقارنة أرقام الهاتف =====
+function normPhone(p){
+  var n=String(p||"").replace(/\D/g,"");
+  if(n.indexOf("249")==0)n=n.slice(3);
+  else if(n.indexOf("211")==0)n=n.slice(3);
+  if(n.indexOf("0")==0)n=n.slice(1);
+  return n;
+}
+login=function(){
+  var a=accounts.find(function(x){
+    return normPhone(x.phone)==normPhone(lPhone.value)&&x.pass==lPass.value&&x.role==curRole;
+  });
+  if(!a)return msg("بيانات غير صحيحة","لا يوجد حساب "+curRole+" بهذه البيانات.\nإن كنت جديداً اضغط إنشاء حساب بالأعلى","🔒");
+  if(a.status!="معتمد")return msg("قيد المراجعة","حسابك ما زال قيد مراجعة الإدارة","⏳");
+  enterApp(a);
+  msg("مرحباً بعودتك 👋","تم تسجيل الدخول بنجاح، "+a.name,"✅");
+};
+</script>
 </body>
 </html>
