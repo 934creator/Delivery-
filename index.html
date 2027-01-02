@@ -1809,5 +1809,22 @@ document.addEventListener("blur",function(e){
   }
 },true);
 </script>
+<script>
+setInterval(function(){
+  document.querySelectorAll("input").forEach(function(el){
+    var box=el.parentElement,found=false;
+    for(var i=0;i<3&&box;i++){
+      if(/رقم الهاتف|رقم التلفون/.test(box.innerText||""))found=true;
+      box=box.parentElement;
+    }
+    if(found&&el.type!="password"){
+      el.type="tel";
+      el.setAttribute("inputmode","tel");
+      el.setAttribute("dir","ltr");
+      el.style.textAlign="left";
+    }
+  });
+},1000);
+</script>
 </body>
 </html>
