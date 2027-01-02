@@ -1725,26 +1725,77 @@ function showUpdateToast(){
 }
 })();
 </script>
-<!-- ===== التحقق من رقم سوداني ===== -->
+<!-- ===== التعرف على الدولة من مفتاح الرقم ===== -->
 <script>
-window.validSudanPhone=function(raw){
-  var n=String(raw||"").replace(/[\s-]/g,"");
-  if(n.indexOf("+249")==0)n="0"+n.slice(4);
-  if(n.indexOf("249")==0&&n.length==12)n="0"+n.slice(3);
-  // بادئات الشبكات السودانية: زين، MTN، سوداني
-  return /^0(90|91|92|93|96|97|99|10|11|12|15)\d{7}$/.test(n)?n:null;
+var COUNTRIES={
+"249":["السودان","🇸🇩"],"20":["مصر","🇪🇬"],"966":["السعودية","🇸🇦"],
+"971":["الإمارات","🇦🇪"],"974":["قطر","🇶🇦"],"965":["الكويت","🇰🇼"],
+"968":["عُمان","🇴🇲"],"973":["البحرين","🇧🇭"],"967":["اليمن","🇾🇪"],
+"964":["العراق","🇮🇶"],"963":["سوريا","🇸🇾"],"962":["الأردن","🇯🇴"],
+"961":["لبنان","🇱🇧"],"970":["فلسطين","🇵🇸"],"972":["فلسطين","🇵🇸"],
+"218":["ليبيا","🇱🇾"],"216":["تونس","🇹🇳"],"213":["الجزائر","🇩🇿"],
+"212":["المغرب","🇲🇦"],"222":["موريتانيا","🇲🇷"],"252":["الصومال","🇸🇴"],
+"253":["جيبوتي","🇩🇯"],"251":["إثيوبيا","🇪🇹"],"254":["كينيا","🇰🇪"],
+"256":["أوغندا","🇺🇬"],"255":["تنزانيا","🇹🇿"],"234":["نيجيريا","🇳🇬"],
+"233":["غانا","🇬🇭"],"27":["جنوب أفريقيا","🇿🇦"],"211":["جنوب السودان","🇸🇸"],
+"235":["تشاد","🇹🇩"],"227":["النيجر","🇳🇪"],"223":["مالي","🇲🇱"],
+"90":["تركيا","🇹🇷"],"44":["بريطانيا","🇬🇧"],"49":["ألمانيا","🇩🇪"],
+"33":["فرنسا","🇫🇷"],"39":["إيطاليا","🇮🇹"],"34":["إسبانيا","🇪🇸"],
+"31":["هولندا","🇳🇱"],"46":["السويد","🇸🇪"],"47":["النرويج","🇳🇴"],
+"1":["أمريكا / كندا","🇺🇸"],"61":["أستراليا","🇦🇺"],"64":["نيوزيلندا","🇳🇿"],
+"91":["الهند","🇮🇳"],"92":["باكستان","🇵🇰"],"880":["بنغلاديش","🇧🇩"],
+"86":["الصين","🇨🇳"],"81":["اليابان","🇯🇵"],"82":["كوريا الجنوبية","🇰🇷"],
+"60":["ماليزيا","🇲🇾"],"62":["إندونيسيا","🇮🇩"],"63":["الفلبين","🇵🇭"],
+"7":["روسيا","🇷🇺"],"380":["أوكرانيا","🇺🇦"],"55":["البرازيل","🇧🇷"]
 };
+window.detectCountry=function(raw){
+  var n=String(raw||"").replace(/[\s-]/g,"");
+  if(/^0(90|91|92|93|96|97|99|10|11|12|15)\d{7}$/.test(n))
+    return {code:"249",name:"السودان",flag:"🇸🇩",phone:"+249"+n.slice(1)};
+  if(n.indexOf("+")!=0)return null;
+  var digits=n.slice(1);
+  for(var len=3;len>=1;len--){
+    var code=digits.slice(0,len);
+    if(COUNTRIES[code]&&digits.length>len+5)
+      return {code:code,name:COUNTRIES[code][0],flag:COUNTRIES[code][1],phone:n};
+  }
+  return null;
+};
+function countryLabel(el){
+  var id="countryOf_"+(el.id||Math.random().toString(36).slice(2));
+  if(!el.id)el.id=id;
+  var lab=document.getElementById("lab_"+el.id);
+  if(!lab){
+    lab=document.createElement("div");
+    lab.id="lab_"+el.id;
+    lab.style.cssText="font-weight:900;font-size:13.5px;margin-top:6px;color:#0a8a55;font-family:Cairo,Tahoma";
+    el.parentElement.insertBefore(lab,el.nextSibling);
+  }
+  return lab;
+}
+document.addEventListener("input",function(e){
+  var el=e.target;
+  if(!el||el.tagName!="INPUT")return;
+  var hint=(el.placeholder||"")+(el.id||"")+(el.type||"");
+  if(!/هاتف|تلفون|رقم|phone|tel/i.test(hint))return;
+  var lab=countryLabel(el),c=detectCountry(el.value);
+  if(c){lab.textContent=c.flag+" "+c.name+" (+"+c.code+")";el.style.borderColor="#0a8a55";}
+  else if(el.value.trim().length>3){
+    lab.textContent="اكتب الرقم بمفتاح الدولة، مثال: ‎+249912345678";
+    lab.style.color="#b77900";el.style.borderColor="";
+  }else{lab.textContent="";el.style.borderColor="";}
+});
 document.addEventListener("blur",function(e){
   var el=e.target;
   if(!el||el.tagName!="INPUT")return;
   var hint=(el.placeholder||"")+(el.id||"")+(el.type||"");
   if(!/هاتف|تلفون|رقم|phone|tel/i.test(hint))return;
   if(!el.value.trim())return;
-  var ok=validSudanPhone(el.value);
-  if(ok){el.value=ok;el.style.borderColor="";}
+  var c=detectCountry(el.value);
+  if(c)el.value=c.phone;
   else{
     el.style.borderColor="#e53935";
-    alert("أدخل رقم هاتف سوداني صحيح\nمثال: 0912345678");
+    alert("أدخل رقم هاتف صحيح بمفتاح الدولة\nمثال: ‎+249912345678");
     el.focus();
   }
 },true);
