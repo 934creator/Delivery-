@@ -1636,5 +1636,65 @@ document.body.appendChild(box);
 setInterval(inject,800);
 })();
 </script>
+<!-- ===== مزامنة Firebase ===== -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+(function(){
+firebase.initializeApp({
+  apiKey:"AIzaSyAWtmcGHa7zj8B0AOCIl993sXShzbqdVjc",
+  authDomain:"delivry-71998.firebaseapp.com",
+  projectId:"delivry-71998",
+  storageBucket:"delivry-71998.firebasestorage.app",
+  messagingSenderId:"1093470102863",
+  appId:"1:1093470102863:web:405e509216bd9c2296513a"
+});
+var db=firebase.firestore();
+var ref=db.collection("appData").doc("main");
+var KEYS=["umdom_accounts","umdom_products","umdom_orders"];
+var origSet=localStorage.setItem.bind(localStorage);
+var applying=false,first=true;
+
+localStorage.setItem=function(k,v){
+  origSet(k,v);
+  if(!applying&&KEYS.indexOf(k)>-1){
+    var data={};data[k]=v;
+    ref.set(data,{merge:true}).catch(function(e){console.log("sync",e);});
+  }
+};
+
+ref.onSnapshot(function(snap){
+  if(!snap.exists){
+    var seed={};
+    KEYS.forEach(function(k){seed[k]=localStorage.getItem(k)||"[]";});
+    ref.set(seed);
+    first=false;
+    return;
+  }
+  var data=snap.data(),changed=false;
+  applying=true;
+  KEYS.forEach(function(k){
+    if(data[k]&&data[k]!==localStorage.getItem(k)){
+      origSet(k,data[k]);
+      changed=true;
+    }
+  });
+  applying=false;
+  if(changed&&!first)showUpdateToast();
+  first=false;
+},function(e){console.log("sync listen",e);});
+
+function showUpdateToast(){
+  if(document.getElementById("syncToast"))return;
+  var t=document.createElement("button");
+  t.id="syncToast";
+  t.textContent="🔔 وصل تحديث جديد، اضغط للتحديث";
+  t.style.cssText="position:fixed;top:14px;right:50%;transform:translateX(50%);z-index:99;background:#14171f;color:#ffc61a;border:0;border-radius:99px;padding:13px 20px;font-weight:900;font-family:Cairo,Tahoma;box-shadow:0 12px 26px #0005;white-space:nowrap";
+  t.onclick=function(){location.reload();};
+  document.body.appendChild(t);
+  setTimeout(function(){if(t.parentNode)t.remove();},12000);
+}
+})();
+</script>
 </body>
 </html>
