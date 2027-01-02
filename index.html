@@ -1846,5 +1846,29 @@ login=function(){
   msg("مرحباً بعودتك 👋","تم تسجيل الدخول بنجاح، "+a.name,"✅");
 };
 </script>
+<script>
+// مزامنة الحسابات إلى مجموعة users عشان تظهر في الإدارة
+(function(){
+  var roles={"عميل":"customer","متجر":"store","سائق":"driver"};
+  function syncUsers(){
+    try{
+      var list=JSON.parse(localStorage.getItem("umdom_accounts")||"[]");
+      var db=firebase.firestore();
+      list.forEach(function(a){
+        if(!a.phone)return;
+        db.collection("users").doc(String(a.phone).replace(/[^\d]/g,"")).set({
+          name:a.name||"",
+          phone:a.phone,
+          role:roles[a.role]||"customer",
+          status:a.status=="معتمد"?"approved":"pending"
+        },{merge:true});
+      });
+    }catch(e){console.log(e);}
+  }
+  firebase.auth().onAuthStateChanged(function(u){
+    if(u){syncUsers();setInterval(syncUsers,5000);}
+  });
+})();
+</script>
 </body>
 </html>
